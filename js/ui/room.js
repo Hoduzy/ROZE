@@ -50,6 +50,11 @@ export class Room {
       const tag = document.createElement('span');
       tag.className = 'hotspot-label';
       tag.textContent = h.label;
+      // 핫스팟 아래쪽이 하단 UI(메뉴·돌아가기 버튼) 영역까지 내려가면 라벨을 위로 올린다.
+      const SAFE_BOTTOM = 76;
+      if (h.y + h.h > SAFE_BOTTOM && h.h > 0) {
+        tag.style.bottom = Math.min(80, ((h.y + h.h - SAFE_BOTTOM) / h.h) * 100) + '%';
+      }
       b.appendChild(tag);
     }
     b.addEventListener('click', (e) => {
