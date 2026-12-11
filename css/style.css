@@ -352,7 +352,7 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 .ru-reward { font-size: 34px; color: var(--paper); }
 
 /* 대화창 */
-.dlg { position: absolute; left: 160px; right: 160px; bottom: 30px; min-height: 230px; padding: 46px 60px 34px; background: rgba(8,7,8,.9); border: 6px solid var(--paper); border-radius: 22px; box-shadow: 0 0 0 6px var(--ink), 12px 12px 0 6px rgba(0,0,0,.5); color: var(--paper); z-index: 40; cursor: pointer; }
+.dlg { position: absolute; left: 160px; right: 160px; bottom: 30px; min-height: 230px; padding: 46px 60px 34px; background: rgba(8,7,8,.97); border: 6px solid var(--paper); border-radius: 22px; box-shadow: 0 0 0 6px var(--ink), 12px 12px 0 6px rgba(0,0,0,.5); color: var(--paper); z-index: 40; cursor: pointer; }
 .dlg.hidden { display: none; }
 .dlg-name { position: absolute; left: 40px; top: -30px; padding: 4px 28px; font-family: var(--font-display); font-size: 36px; color: var(--paper); background: var(--rose); border: 5px solid var(--ink); border-radius: 12px; }
 .dlg.mono .dlg-name { background: var(--paper); color: var(--ink); }
