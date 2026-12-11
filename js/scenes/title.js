@@ -17,6 +17,7 @@ export class TitleScene {
       <img class="bg-full title-bg" alt="">
       <div class="title-vignette"></div>
       <div class="logo-wrap">
+        <img class="title-emblem" alt="">
         <div class="logo">HOUSE EDGE</div>
         <div class="logo-sub">La Vie en Rose</div>
       </div>
@@ -45,6 +46,7 @@ export class TitleScene {
   enter() {
     this.alive = true;
     this.el.querySelector('.title-bg').src = assetUrl('key_art');
+    this.el.querySelector('.title-emblem').src = assetUrl('emblem');
     this.refresh();
     this.t = 0;
     this.chipT = 0;

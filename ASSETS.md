@@ -1,0 +1,67 @@
+# ASSETS — 이미지 · 사운드 규칙
+
+이미지는 **아래 파일명 그대로** `assets/img/<폴더>/<파일명>.png` 에 넣으면 코드 수정 없이 바로 반영된다.
+파일이 없거나 읽지 못하면 게임 그림체(흑백 + 로즈 레드, 굵은 잉크 테두리)에 맞춘 **플레이스홀더 SVG를 자동으로 만든다**.
+(경로 목록의 원본: `js/assets/manifest.js`, 플레이스홀더 생성: `js/assets/loader.js`)
+
+## 1. 파일 목록과 규격
+
+| 폴더 | 파일 (.png) | 규격 |
+|---|---|---|
+| `char` | rose_greet, rose_idle, rose_tease, rose_think, rose_decide, rose_gift, rose_impressed, rose_warning, rose_cheat, rose_houserule, rose_blackjack, rose_win, rose_lose, rose_clue, rose_true | 1024×1024, 투명 배경, 허리에서 이미지 아래 끝으로 일직선 잘림 |
+| `cat` | cat_idle, cat_talk | 1024×1024 투명 |
+| `bg` | bg_room, table, bg_lounge, bg_office, bg_balcony, op_alley, op_entrance, key_art | 1536×1024. `table.png`는 아래 45%만 테이블이고 위는 투명. 테이블 윗선(레일)이 일직선 |
+| `cg` | end_contract, end_freedom, end_stay, end_true, end_secret | 1536×1024 |
+| `ui` | card_back (1024×1536), chip (1024²), emblem (1024²), hands (1536×1024 투명) | |
+| `trick` | trick_mirror, trick_hawkeye, trick_counting, trick_breath, trick_insurance, trick_ace, trick_reshuffle, trick_tear, trick_champagne, trick_swap | 1024×1024 투명 |
+| `clue` | clue_ledger, clue_drink_note, clue_old_chip, clue_photo, clue_receipt, clue_contract_draft, clue_letter, clue_ring | 1024×1024 투명 |
+
+카드 앞면(숫자·문양·조커)은 이미지 없이 코드로 그린다.
+
+## 2. 어디에 쓰이나
+
+| 이미지 | 쓰이는 곳 |
+|---|---|
+| `rose_*` 15종 | 테이블 위 로제(표정은 대사 키마다 지정, `data/dialogue.ko.json`), 오프닝·엔딩 대화 장면, 갤러리 "표정" 탭. `rose_true`는 TRUE/SECRET 엔딩에서만 |
+| `cat_idle` / `cat_talk` | 라운지의 고양이 "불량"(대화 중엔 talk), 발코니 |
+| `bg_room` | 테이블 화면 뒤 벽(카메라를 올리면 보임), 엔딩 기본 배경 |
+| `table` | 테이블 화면 펠트·레일. 레일이 이미지 높이 55% 지점에 오도록 그린다 |
+| `bg_lounge` | VIP 라운지(밤 사이 탐색) |
+| `bg_office` | 로제의 사무실 |
+| `bg_balcony` | 발코니(마커 회복 이벤트) |
+| `op_alley` / `op_entrance` | 오프닝 — 비 오는 골목 / 카지노 입구 |
+| `key_art` | 타이틀 배경, 갤러리·설정 배경 |
+| `end_contract` | BAD 엔딩 |
+| `end_freedom` | NORMAL 엔딩, GOOD 엔딩에서 "떠난다"를 고른 경우 |
+| `end_stay` | GOOD 엔딩("남는다") |
+| `end_true` | TRUE 엔딩 |
+| `end_secret` | SECRET 엔딩 |
+| `card_back` | 덱(슈), 뒤집힌 카드, 몬테 셔플 |
+| `chip` | HUD 칩 표시, 결과 화면, 칩 분수 연출 |
+| `emblem` | 타이틀 로고 위 엠블럼 |
+| `hands` | 테이블 화면 맨 아래 플레이어의 두 손 |
+| `trick_*` | 손패 트릭 카드, 트릭 획득·사용 컷인 |
+| `clue_*` | 단서 발견 확대 연출, 갤러리 "단서" 탭 |
+
+## 3. 지금 어떤 이미지가 플레이스홀더인지 확인하는 법
+
+- **디버그 패널**: `?debug=1` 로 접속 → 오른쪽 위 `DEBUG` → **"이미지 상태"** 칸에 `실제 이미지 n/50 · 플레이스홀더 m`과 플레이스홀더 키 목록이 나온다.
+- **브라우저 콘솔**: 시작할 때 `[HOUSE EDGE] 플레이스홀더로 그린 이미지 m개 ...` 와 키 목록이 `console.info`로 한 번 찍힌다(전부 실제 이미지면 찍히지 않는다).
+- 이미지가 없는 동안 브라우저 개발자 도구의 Network 탭에 `404` 가 보이는 것은 정상이다(없는 파일을 확인하는 과정).
+
+## 4. 넣은 뒤 맞출 것 (디버그 모드)
+
+1. **테이블 선 / 로제 위치**: `?debug=1` → "테이블 선 · 캐릭터 기준선"에서 `기준선 표시`를 켜고 슬라이더로 맞춘다.
+   - `TABLE_LINE` 레일 높이(월드 y), `ROSE_SINK` 로제 아래 끝이 레일보다 얼마나 아래에 있을지(테이블이 허리를 가리도록 +), `ROSE_SIZE` 로제 크기, `ROSE_X` 가로 중심.
+   - 맞춘 값은 이 브라우저에만 저장된다. 아래 텍스트 칸에 나오는 값을 `js/ui/layout.js` 의 `LAYOUT` 에 옮겨 적으면 모두에게 반영된다.
+2. **클릭 영역(라운지·사무실·고양이)**: "클릭 영역"에서 `영역 표시 + 드래그 편집`을 켜면 영역이 보인다. 영역을 드래그해 옮기고 오른쪽 아래 모서리 손잡이로 크기를 바꾼 뒤 `JSON 복사` → `data/hotspots.json` 에 붙여 넣는다. 좌표는 배경 이미지 기준 퍼센트(x, y, w, h)라 해상도와 무관하다.
+
+## 5. 사운드
+
+| 파일 | 쓰이는 곳 | 없을 때 |
+|---|---|---|
+| `assets/audio/bgm_table.mp3` | 테이블 | WebAudio로 만든 재즈풍 루프 |
+| `assets/audio/bgm_lounge.mp3` | 라운지, 타이틀 | 〃 |
+| `assets/audio/bgm_ending.mp3` | 엔딩·크레딧 | 〃 |
+
+효과음(카드, 셔플, 칩, 버스트, 블랙잭, 심장 박동 등)은 전부 WebAudio로 합성하므로 파일이 필요 없다. BGM은 루프 재생되며 씬이 바뀔 때 크로스페이드된다.
