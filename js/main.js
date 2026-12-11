@@ -1,0 +1,96 @@
+// 진입점: 스케일링, 입력, 데이터/에셋 로딩, 씬 매니저, 메인 루프.
+import { initScale } from './core/scale.js';
+import { initInput, setButtonSound } from './core/input.js';
+import { tweens } from './core/tween.js';
+import * as Save from './core/save.js';
+import * as Audio from './core/audio.js';
+import { G, DEFAULT_SETTINGS } from './core/game.js';
+import { loadAll } from './assets/loader.js';
+import { newMeta } from './logic/progression.js';
+import { initFx, updateFx } from './ui/fx.js';
+import { SCENES } from './scenes/index.js';
+
+async function loadJson(path, fallback) {
+  try {
+    const res = await fetch(path, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch (e) {
+    console.warn('데이터 로드 실패', path, e);
+    return fallback;
+  }
+}
+
+function applyMotionSettings() {
+  document.body.classList.toggle('reduce-motion', !!G.settings.reduceMotion);
+  Audio.applySettings(G.settings);
+}
+
+async function boot() {
+  const stage = document.getElementById('stage');
+  G.stage = stage;
+  G.sceneRoot = document.getElementById('scene-root');
+  G.overlayRoot = document.getElementById('overlay-root');
+  initScale(stage);
+  initInput(stage, G.overlayRoot);
+  setButtonSound((btn) => Audio.sfx(btn.dataset.sfx || 'button'));
+  initFx(document.getElementById('fx'));
+
+  const params = new URLSearchParams(location.search);
+  G.debug = params.get('debug') === '1';
+
+  G.settings = { ...DEFAULT_SETTINGS, ...(Save.load('settings', {}) || {}) };
+  const meta = Save.load('meta', null);
+  G.meta = meta && typeof meta === 'object' ? { ...newMeta(), ...meta } : newMeta();
+  applyMotionSettings();
+  G.applySettings = applyMotionSettings;
+
+  const fill = document.querySelector('#boot .boot-fill');
+  const setProgress = (p) => (fill.style.transform = `scaleX(${p})`);
+
+  const [dialogue, story, clues, hotspots] = await Promise.all([
+    loadJson('data/dialogue.ko.json', {}),
+    loadJson('data/story.ko.json', {}),
+    loadJson('data/clues.ko.json', {}),
+    loadJson('data/hotspots.json', { lounge: [], office: [] }),
+  ]);
+  G.data = { dialogue, story, clues, hotspots };
+  setProgress(0.1);
+  await loadAll((p) => setProgress(0.1 + p * 0.9));
+  if (document.fonts && document.fonts.ready) {
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+  }
+
+  for (const [name, Cls] of Object.entries(SCENES)) G.scenes[name] = new Cls(G);
+
+  // 메인 루프
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(50, Math.max(0, now - last));
+    last = now;
+    tweens.update(dt);
+    try {
+      G.current?.update?.(dt * tweens.timeScale * tweens.speed, dt);
+    } catch (e) {
+      console.error(e);
+    }
+    updateFx(dt * tweens.timeScale);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  const bootEl = document.getElementById('boot');
+  await G.goto('title');
+  bootEl.remove();
+
+  if (G.debug) {
+    const { initDebug } = await import('./ui/debug.js');
+    initDebug(G);
+  }
+}
+
+boot().catch((e) => {
+  console.error(e);
+  const b = document.querySelector('#boot .boot-text');
+  if (b) b.textContent = '로딩 중 문제가 생겼습니다. 새로고침해 주세요.';
+});
