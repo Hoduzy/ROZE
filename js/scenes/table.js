@@ -370,6 +370,15 @@ export class TableScene {
       this.tutorial?.destroy();
       this.tutorial = null;
     }
+    // 강제 결과가 guard를 거치지 않고 루프를 빠져나온 경우에도 플래그를 정리한다
+    this.dlg.skipping = false;
+    if (this.forced) {
+      this.forced = false;
+      tweens.timeScale = 1;
+      this.dlg.hide();
+      this.tutorial?.destroy();
+      this.tutorial = null;
+    }
     await this.outro();
   }
 
@@ -398,7 +407,7 @@ export class TableScene {
       await this.ringChoice();
     }
     if (this.tutorial) {
-      await this.tutorial.step('intro');
+      await this.tut('intro');
     } else {
       this.say('match_start', 'rose_greet');
       await this.w(900);
@@ -1414,6 +1423,10 @@ export class TableScene {
     if (!m || m.over) return;
     m.forceResult(outcome === 'overkill' ? 'win' : outcome, outcome === 'overkill');
     this.forced = true;
+    // 튜토리얼/대화 대기 중이어도 바로 결과로
+    this.tutorial?.destroy();
+    this.dlg.skipping = true;
+    this.dlg.advance();
     this.resolveAction?.({ type: 'force' });
   }
 }

@@ -6,6 +6,8 @@ import { createRng } from '../core/rng.js';
 import { LAYOUT } from './layout.js';
 import * as Save from '../core/save.js';
 import { toLogical } from '../core/scale.js';
+import { placeholderKeys } from '../assets/loader.js';
+import { MANIFEST } from '../assets/manifest.js';
 
 export function initDebug(G) {
   window.__HE = G;
@@ -37,6 +39,9 @@ export function initDebug(G) {
         <textarea class="dbg-json" readonly></textarea>
         <div class="row"><button data-act="copy-json">JSON 복사</button><button data-act="reset-hot">편집 초기화</button></div>
       </section>
+      <section><h4>이미지 상태</h4>
+        <div class="row dbg-assets"></div>
+      </section>
       <section><h4>테이블 선 · 캐릭터 기준선</h4>
         <div class="row"><label><input type="checkbox" class="dbg-guides"> 기준선 표시</label></div>
         ${['TABLE_LINE:500:1000', 'ROSE_SINK:-100:250', 'ROSE_SIZE:500:1200', 'ROSE_X:500:1400'].map((s) => {
@@ -48,6 +53,11 @@ export function initDebug(G) {
       </section>
     </div>`;
   document.body.appendChild(root);
+  {
+    const ph = placeholderKeys();
+    const total = Object.keys(MANIFEST).length;
+    root.querySelector('.dbg-assets').innerHTML = `실제 이미지 ${total - ph.length}/${total} · 플레이스홀더 ${ph.length}<br><small>${ph.join(', ') || '없음'}</small>`;
+  }
   const panel = root.querySelector('.dbg-panel');
   root.querySelector('.dbg-toggle').addEventListener('click', () => panel.classList.toggle('hidden'));
 

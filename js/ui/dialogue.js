@@ -192,7 +192,7 @@ export class VnStage {
     this.cg.className = 'vn-cg hidden';
     this.el.append(this.bgA, this.bgB, this.charLayer, this.cg);
     this.charLayer.appendChild(this.cat);
-    this.rose = new RoseSprite(this.charLayer, { size: 720, bottom: 1080 + 130, centerX: 960, face: 'rose_idle' });
+    this.rose = new RoseSprite(this.charLayer, { size: 800, bottom: 1080 + 20, centerX: 960, face: 'rose_idle' });
     this.rose.setVisible(false);
     this.roseShown = false;
     this.box = new DialogueBox(this.el);

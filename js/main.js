@@ -5,7 +5,7 @@ import { tweens } from './core/tween.js';
 import * as Save from './core/save.js';
 import * as Audio from './core/audio.js';
 import { G, DEFAULT_SETTINGS } from './core/game.js';
-import { loadAll } from './assets/loader.js';
+import { loadAll, placeholderKeys } from './assets/loader.js';
 import { newMeta } from './logic/progression.js';
 import { LinePicker } from './logic/lines.js';
 import { createRng } from './core/rng.js';
@@ -71,6 +71,8 @@ async function boot() {
   }
   setProgress(0.1);
   await loadAll((p) => setProgress(0.1 + p * 0.9));
+  const ph = placeholderKeys();
+  if (ph.length) console.info(`[HOUSE EDGE] 플레이스홀더로 그린 이미지 ${ph.length}개 (assets/img/에 같은 이름의 PNG를 넣으면 자동 교체):`, ph.join(', '));
   if (document.fonts && document.fonts.ready) {
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   }

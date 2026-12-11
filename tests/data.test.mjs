@@ -46,3 +46,58 @@ test('5장: 엔딩 전 대사에 직접적인 애정 표현 없음, 느낌표 �
     }
   }
 });
+
+const S = JSON.parse(readFileSync(new URL('../data/story.ko.json', import.meta.url), 'utf8'));
+const lineCount = (arr) => (arr || []).filter((c) => c && typeof c.t === 'string' && !c.choice).length;
+
+test('story.ko.json: 9장 분량(오프닝 30+, 밤 장면 8~15, 단서 독백 3~5, 엔딩 15~30)', () => {
+  assert.ok(lineCount(S.opening) >= 30, 'opening ' + lineCount(S.opening));
+  for (let n = 1; n <= 4; n++) {
+    for (const k of ['night_start_' + n, 'night_end_' + n]) {
+      const c = lineCount(S[k]);
+      assert.ok(c >= 8 && c <= 15, `${k}: ${c}`);
+    }
+  }
+  for (const id of CLUE_IDS) {
+    const c = lineCount(S['clue_found_' + id]);
+    assert.ok(c >= 3 && c <= 5, `clue_found_${id}: ${c}`);
+  }
+  const ending = {
+    bad: lineCount(S.ending_bad),
+    normal: lineCount(S.ending_normal),
+    good: lineCount(S.ending_choice) + lineCount(S.ending_good),
+    leave: lineCount(S.ending_choice) + lineCount(S.ending_leave),
+    true: lineCount(S.ending_true),
+    secret: lineCount(S.ending_secret),
+  };
+  for (const [k, c] of Object.entries(ending)) assert.ok(c >= 15 && c <= 30, `ending ${k}: ${c}`);
+  for (const k of ['ending_bad', 'ending_normal', 'ending_good', 'ending_leave', 'ending_true', 'ending_secret']) {
+    assert.ok(S[k].some((c) => c.cg), `${k}: 엔딩 CG가 장면 중간에 나와야 한다`);
+  }
+  assert.ok(Array.isArray(S.credits) && S.credits.length > 3);
+});
+
+test('5장: 엔딩(TRUE/SECRET) 전 모든 스토리 대사에 직접적인 애정 표현 없음', () => {
+  const walk = (v, path) => {
+    if (typeof v === 'string') {
+      for (const f of FORBIDDEN) assert.ok(!v.includes(f), `${path}: "${v}"`);
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, path + '[' + i + ']'));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, path + '.' + k);
+  };
+  for (const [k, v] of Object.entries(S)) {
+    if (k === 'ending_true' || k === 'ending_secret') continue;
+    walk(v, k);
+  }
+});
+
+test('스토리의 로제 표정 키는 실제 에셋', () => {
+  const walk = (v) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') {
+      if (typeof v.f === 'string') assert.ok(ROSE_FACES.includes(v.f), v.f);
+      if (typeof v.rose === 'string') assert.ok(ROSE_FACES.includes(v.rose), v.rose);
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(S);
+});
