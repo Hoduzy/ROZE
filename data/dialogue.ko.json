@@ -1,1 +1,1108 @@
-{}
+{
+ "match_start": [
+  {
+   "text": "앉아, 꼬마. 이 자리는 아무나 못 앉는 자리야. …영광인 줄 알고.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "또 왔네? 칩 냄새 맡고 온 거지?",
+   "face": "rose_idle"
+  },
+  {
+   "text": "자, 패 돌린다. 오늘도 하우스가 이기는 쪽으로.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "천천히 해. 이 테이블은 시간이 남아돌거든.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "어서 와, 손님. 오늘 밤 이 테이블의 주인은 나야.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "손 씻고 왔어? 카드는 예민하거든.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "빚 1억짜리 손님은 대접을 잘해줘야지. …끝까지.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "시작해볼까. 무패의 하우스한테 덤벼보는 거.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "앉아. 오늘 밤도 계약 조건은 그대로야.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "표정이 비장하네? 귀여워라.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "딜러 겸 오너가 직접 상대해주는 거야. 감사 인사는 이기고 나서 받을게.",
+   "face": "rose_greet"
+  },
+  {
+   "text": "음악 좋지? 지는 사람 귀에도 좋게 들리게 골랐어.",
+   "face": "rose_idle"
+  }
+ ],
+ "final_match": [
+  {
+   "text": "마지막 판이네. 지금부터는 장난 없어, 손님.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "이 판 끝나면 계약서 둘 중 하나는 찢어지겠네. 어느 쪽일까.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "라스트 콜이야. 정확히 맞춰도 봐주는 거 없어.",
+   "face": "rose_decide"
+  }
+ ],
+ "player_turn_hover": [
+  {
+   "text": "그거 집게? 용기 있네~",
+   "face": "rose_tease"
+  },
+  {
+   "text": "흐음… 나라면 안 그럴 텐데. 아, 믿지는 말고.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "손 떨리네? 귀엽게.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "그 카드가 좋아? 취향 독특하네.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "고민하는 얼굴 보는 맛에 딜러 하는 거야.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "천천히 골라. 어차피 결과는 똑같을 수도 있거든.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "내가 웃는 거 신경 쓰지 마. 원래 이렇게 생겼어.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "그쪽? …아니, 아무 말도 안 했어.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "꼬마, 카드는 째려본다고 뒤집히지 않아.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "만지작거리다 정 들겠네.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "내 표정 읽으려고? 그건 돈 받고 보여주는 건데.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "흐응. 그렇게 나온다 이거지.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "느긋하게 해. 밤은 길어.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "고른 거 맞아? 아직 바꿀 수 있어. 물론 안 바꿔도 되고.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "손님 손끝이 제일 정직하네. …농담이야.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "그거 나한테 주려고? 아니면 네가 먹으려고? 궁금하네~",
+   "face": "rose_tease"
+  },
+  {
+   "text": "음, 그 카드 좋은 카드야. 아마도. 어쩌면.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "재밌네. 계속 해봐.",
+   "face": "rose_tease"
+  }
+ ],
+ "player_change_set": [
+  {
+   "text": "마음에 안 들어? 까다롭네~",
+   "face": "rose_tease"
+  },
+  {
+   "text": "새 패 줄게. 바꾼다고 운이 바뀌진 않겠지만.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "교체는 자유야. 칩은 자유가 아니고.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "흐음, 겁먹은 거야, 신중한 거야?",
+   "face": "rose_tease"
+  },
+  {
+   "text": "또 바꿔? 딜러 손목 아프다, 꼬마.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "좋아. 다시 섞어줄게. 공짜는 한 번뿐이야.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "바꿔도 내 미소는 그대로야.",
+   "face": "rose_tease"
+  }
+ ],
+ "rose_turn_think": [
+  {
+   "text": "…잠깐만. 이건 좀 생각해볼 가치가 있네.",
+   "face": "rose_think"
+  },
+  {
+   "text": "흐음…",
+   "face": "rose_think"
+  },
+  {
+   "text": "어디 보자.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…그렇단 말이지.",
+   "face": "rose_think"
+  },
+  {
+   "text": "음. 나쁘지 않아.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…셋 중 하나라.",
+   "face": "rose_think"
+  },
+  {
+   "text": "가만있어 봐.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…조용히. 지금 계산 중이야.",
+   "face": "rose_think"
+  },
+  {
+   "text": "흐응… 어느 쪽이 더 재밌을까.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…생각보다 섬세한 판이네.",
+   "face": "rose_think"
+  },
+  {
+   "text": "잠깐. 이거 아까 그 카드였나.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…좋아, 거의 정했어.",
+   "face": "rose_think"
+  },
+  {
+   "text": "…음.",
+   "face": "rose_think"
+  },
+  {
+   "text": "서두를 필요 없지.",
+   "face": "rose_think"
+  }
+ ],
+ "rose_decide": [
+  {
+   "text": "정했어.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "이걸로 하지.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "자, 나눠줄게.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "이쪽은 내 거. 이건 네 거.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "받아. 거절은 안 받아.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "결정. 후회는 손님 몫.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "됐어. 공개할게.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "하우스의 선택이야.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "이렇게 하자. …우아하게.",
+   "face": "rose_decide"
+  }
+ ],
+ "rose_gift": [
+  {
+   "text": "받아. 선물이야.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "포장은 못 했어. 마음에 들었으면 좋겠네.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "이건 하우스가 쏘는 거야.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "내가 고른 거니까 소중히 다뤄.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "받아둬. 계약금 같은 거야.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "어때, 센스 있지?",
+   "face": "rose_gift"
+  },
+  {
+   "text": "이건 서비스. 단골한테만 주는 거야.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "선물은 돌려주는 거 아니야.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "네 몫이야. 좋든 싫든.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "손님 취향은 잘 모르겠어서, 내 취향으로 골랐어.",
+   "face": "rose_gift"
+  },
+  {
+   "text": "자, 하우스의 호의야. 흔치 않아.",
+   "face": "rose_gift"
+  }
+ ],
+ "player_good_move": [
+  {
+   "text": "오. 제법인데?",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "…이건 좀 맵네.",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "흐응, 꼬마가 이빨이 있었어?",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "좋아. 방금 건 인정해줄게.",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "그걸 나한테 주다니. 대담하네.",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "어머. 이건 계산에 없었는데.",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "괜찮은 수야. 이번만 칭찬해줄게.",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "손님, 그런 건 어디서 배웠어?",
+   "face": "rose_impressed"
+  },
+  {
+   "text": "…재밌어지네.",
+   "face": "rose_impressed"
+  }
+ ],
+ "player_near_bust": [
+  {
+   "text": "슬슬 위험한데? 기권해도 돼. 계약서는 이미 준비해놨거든.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "아슬아슬하네. 그 숫자, 나도 보고 있어.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "한 장만 더 무거우면 끝이야, 꼬마.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "숨 쉬어. 얼굴이 하얘졌어.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "벼랑 끝에 서 있는 기분 어때?",
+   "face": "rose_warning"
+  },
+  {
+   "text": "라인이 코앞이네. 조심해. …아, 내가 할 말은 아닌가.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "그 정도면 우리 카지노 직원 유니폼 사이즈 재야겠는데.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "위험할수록 손이 빨라진다며. 보여줘 봐.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "거기서 한 발짝이야. 떨어지면 내가 받아줄게. 계약서로.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "꽤 뜨거워졌네. 식을 틈은 안 줄 거야.",
+   "face": "rose_warning"
+  },
+  {
+   "text": "흐음, 다음 턴이 궁금해지는 숫자야.",
+   "face": "rose_warning"
+  }
+ ],
+ "player_blackjack": [
+  {
+   "text": "정확히 맞췄네. 운이야, 실력이야?",
+   "face": "rose_blackjack"
+  },
+  {
+   "text": "블랙잭. …박수는 한 번만 쳐줄게.",
+   "face": "rose_blackjack"
+  },
+  {
+   "text": "깔끔하네. 다시 0부터야, 꼬마.",
+   "face": "rose_blackjack"
+  },
+  {
+   "text": "어머, 딱 떨어졌어. 칩 챙겨가.",
+   "face": "rose_blackjack"
+  },
+  {
+   "text": "오늘 운 좋은 날이네. 내일 몫까지 쓰는 거 아냐?",
+   "face": "rose_blackjack"
+  },
+  {
+   "text": "그 숫자, 예쁘네. 인정.",
+   "face": "rose_blackjack"
+  }
+ ],
+ "rose_blackjack": [
+  {
+   "text": "딱 맞았네. 하우스는 원래 이래.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "블랙잭. 다시 깨끗하게 시작할게.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "봤어? 이게 프로야.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "정확히 라인. 리셋은 내 특기거든.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "0으로 돌아왔어. 처음부터 다시 놀아줄게.",
+   "face": "rose_decide"
+  },
+  {
+   "text": "운도 실력이야. 내 테이블에선 특히.",
+   "face": "rose_decide"
+  }
+ ],
+ "trick_mirror": [
+  {
+   "text": "반지에 뭐가 비친 것 같은데… 못 본 걸로 해줄게.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "반지 각도가 수상하네. 예쁜 반지야.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "거울 쓰는 손님은 오랜만이네. 클래식하네~",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_hawkeye": [
+  {
+   "text": "다시 보고 싶어? 내 손놀림이 그렇게 예뻤어?",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "눈 좋네. 그 눈으로 계약서도 잘 읽어둬.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "천천히 다시 보여줄까? …서비스야.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_counting": [
+  {
+   "text": "메모하는 거야? 성실하네.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "카운팅이라. 우리 카지노에선 원래 쫓겨나는 짓인데… 이번만.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "숫자 세는 얼굴 진지하네. 귀엽게.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_breath": [
+  {
+   "text": "숨 고르는 거야? 그래, 천천히 해.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "식혀도 돼. 대신 그만큼 좁아지는 거 알지?",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "심호흡. 좋아. 오래 놀아야지.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_insurance": [
+  {
+   "text": "보험이라니. 손님 신중한 편이네.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "안전장치 걸었어? 그래도 떨어지면 아플걸.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "인슈어런스. 하우스가 원래 파는 건데 말이야.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_ace": [
+  {
+   "text": "소매에서 뭐가 나온 것 같은데… 못 본 걸로 해줄게. 이번만.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "에이스가 어디서 튀어나왔을까. 신기하네~",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "소매가 꽤 깊네. 다음엔 반팔 입고 와.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_reshuffle": [
+  {
+   "text": "판을 갈아? 내 셔플이 마음에 안 들었구나.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "다시 섞자고? 좋아. 몇 번이든.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "판 갈이라. 배짱 하나는 인정.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_tear": [
+  {
+   "text": "카드를 찢었어? …그거 비싼 거야.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "과감하네. 청소는 손님이 하는 걸로.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "한 장 없어졌네. 나는 아무것도 못 봤어.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_champagne": [
+  {
+   "text": "샴페인? 축배는 이기고 나서 드는 거야.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "한 잔 사주는 거야? 독하게도 따랐네.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "흐음, 거품이 세네. 받아줄게.",
+   "face": "rose_cheat"
+  }
+ ],
+ "trick_handswap": [
+  {
+   "text": "손이 바뀐 것 같은데. 기분 탓인가.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "손버릇 나쁘네. 마음에 들어.",
+   "face": "rose_cheat"
+  },
+  {
+   "text": "손바꿈이라. 그 배짱, 사줄게.",
+   "face": "rose_cheat"
+  }
+ ],
+ "houserule_house_edge": [
+  {
+   "text": "하우스 엣지. 이 집은 원래 집이 이기게 생겼어.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "숫자 카드에 조금씩 얹어둘게. 집세라고 생각해.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_blind_deal": [
+  {
+   "text": "블라인드 딜. 이번엔 보여주지 않을게.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "눈 감고 해보자. 신뢰 게임이야.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_joker": [
+  {
+   "text": "조커 넣을게. 웃는 얼굴 좋아하잖아.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "덱에 손님 하나 더 초대했어. 조커라고.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_high_roller": [
+  {
+   "text": "하이 롤러. 판돈 두 배, 숨은 반으로.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "좁혀볼까. 대신 이긴 쪽이 두 배로 가져가.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_dealer_first": [
+  {
+   "text": "딜러 우선. 한 번 더 내 차례야.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "미안, 순서 좀 바꿀게. 오너 특권이야.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_tax": [
+  {
+   "text": "세금 걷을게. 반칙에도 세금은 붙어.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "트릭 쓸 때마다 수수료. 우리 카지노도 먹고 살아야지.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_last_call": [
+  {
+   "text": "라스트 콜. 이제 딱 맞춰도 봐주는 거 없어.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "마지막 주문 받을게. 리셋은 품절이야.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_queen_exit": [
+  {
+   "text": "퀸은 퇴장. 이 테이블에 여왕은 하나면 돼.",
+   "face": "rose_houserule"
+  },
+  {
+   "text": "Q는 이제 아무것도 못 해. 무대는 내 거야.",
+   "face": "rose_houserule"
+  }
+ ],
+ "houserule_bought_out": [
+  {
+   "text": "칩으로 룰을 사? …돈 쓸 줄 아네.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "좋아, 팔게. 거래는 거래니까.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "흐응. 그 룰 꽤 아끼던 건데.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "현금 박치기라. 깔끔해서 좋네.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "사가. 대신 다음 룰은 더 비싸.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "손님이 왕이지. 오늘 밤만.",
+   "face": "rose_lose"
+  }
+ ],
+ "rose_win_match": [
+  {
+   "text": "자, 서명해. 오늘 밤도 내 옆자리는 네 거네. …업무상.",
+   "face": "rose_win"
+  },
+  {
+   "text": "하우스 승. 놀랍지도 않지?",
+   "face": "rose_win"
+  },
+  {
+   "text": "아쉬워하지 마. 내 테이블에서 진 사람이 한둘이 아니거든.",
+   "face": "rose_win"
+  },
+  {
+   "text": "유니폼 사이즈 뭐 입어? …그냥 궁금해서.",
+   "face": "rose_win"
+  },
+  {
+   "text": "좋은 게임이었어. 결과도 좋고. 내 쪽으로.",
+   "face": "rose_win"
+  },
+  {
+   "text": "계약서 잉크 마르기 전에 한 판 더 할래?",
+   "face": "rose_win"
+  },
+  {
+   "text": "무패 기록 하나 추가. 고마워, 꼬마.",
+   "face": "rose_win"
+  },
+  {
+   "text": "너무 풀 죽지 마. 지는 얼굴도 나쁘지 않네.",
+   "face": "rose_win"
+  },
+  {
+   "text": "딜러 교육은 내가 직접 해줄게. 엄격하게.",
+   "face": "rose_win"
+  },
+  {
+   "text": "하우스는 지지 않아. 그게 이 집 간판이야.",
+   "face": "rose_win"
+  },
+  {
+   "text": "이 정도면 출근 도장 찍는 날이 머지않았네.",
+   "face": "rose_win"
+  }
+ ],
+ "rose_lose_match": [
+  {
+   "text": "흥, 이번 판은 줬다 치자. …한 판 더 할 거지?",
+   "face": "rose_lose"
+  },
+  {
+   "text": "내가 졌네. 기록은 안 남길 거야.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "운 좋았어, 꼬마. 다음 판에서 확인해볼까.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "좋아. 빚에서 깎아줄게. 계약은 계약이니까.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "오늘 밤 손이 뜨겁네. 식기 전에 계속 해.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "졌어. …그래도 웃는 건 내 쪽이야. 이유는 비밀.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "축하해. 오래 즐기진 마.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "제법이네. 하우스가 잠깐 쉬어간 걸로 하자.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "패배는 인정. 다음 판 선은 내 거야.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "흐음, 나쁘지 않았어. 오늘은 여기까지 봐줄게.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "한 판 줬다고 테이블이 기울진 않아.",
+   "face": "rose_lose"
+  }
+ ],
+ "overkill": [
+  {
+   "text": "…하우스 파산이라. 그 말, 오랜만에 듣네.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "꽤 세게 터뜨렸네. 셔츠에 튀었잖아.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "깔끔하게 날려버렸어. 이건 박수 쳐줘야겠네.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "흐응… 이렇게까지 할 필요 있었어? 있었구나.",
+   "face": "rose_lose"
+  },
+  {
+   "text": "오버킬. 나 지금 웃고 있는 거 맞지?",
+   "face": "rose_lose"
+  },
+  {
+   "text": "좋아. 크게 졌어. 크게 갚아줄게.",
+   "face": "rose_lose"
+  }
+ ],
+ "draw": [
+  {
+   "text": "둘 다 터졌네. 사이좋게.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "무승부. 다시 하자. 조건은 그대로.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "흐음, 같이 떨어지는 것도 나쁘지 않네. 다시.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "아무도 못 이겼어. 그러니까 한 판 더.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "비겼네. 칩은 위로금이야.",
+   "face": "rose_idle"
+  },
+  {
+   "text": "재대결. 이번엔 혼자 떨어져.",
+   "face": "rose_idle"
+  }
+ ],
+ "vip_rank_up": [
+  {
+   "text": "등급이 올랐네. 우리 카지노 단골 다 됐어.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "VIP 카드 새로 찍어줄게. 사진은 잘 나온 걸로.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "점점 대접이 좋아지지? 다 계획이야. …영업 계획.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "축하해. 혜택은 늘었고, 도망갈 핑계는 줄었네.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "좋은 손님은 오래 붙잡아둬야지. 장사의 기본이야.",
+   "face": "rose_tease"
+  },
+  {
+   "text": "등급 올랐다고 봐주진 않아. 대우만 좋아질 뿐.",
+   "face": "rose_tease"
+  }
+ ],
+ "clue_reaction_clue_ledger": [
+  {
+   "text": "장부 봤어? 숫자 많아서 머리 아팠겠네.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "그거 손님 명단이야. 별 의미 없어.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_drink_note": [
+  {
+   "text": "바텐더가 말 많지? 월급을 깎아야겠네.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "칵테일 메모? 단골 취향 적어두는 건 기본이야.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_old_chip": [
+  {
+   "text": "낡은 칩 하나 주웠다고 부자 되진 않아.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "그 칩? 옛날 거야. 버려도 돼. …아니, 그냥 둬.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_photo": [
+  {
+   "text": "액자 만졌어? 먼지 털어줘서 고마워.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "옛날 사진이야. 견습 시절엔 다들 촌스러웠어.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_receipt": [
+  {
+   "text": "영수증 같은 거 뒤지지 마. 품위 없어.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "그 금액? 사업하다 보면 비싸게 살 때도 있어.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_contract_draft": [
+  {
+   "text": "금고 열었어? …비밀번호 너무 쉬웠나.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "초안은 초안일 뿐이야. 신경 쓰지 마.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_letter": [
+  {
+   "text": "서랍 뒤지는 손님은 처음이네. 손 조심해.",
+   "face": "rose_clue"
+  },
+  {
+   "text": "읽지 않았다고? 흐응. 그런 건 기특하네.",
+   "face": "rose_clue"
+  }
+ ],
+ "clue_reaction_clue_ring": [
+  {
+   "text": "반지는 그냥 반지야. 예쁘지?",
+   "face": "rose_clue"
+  },
+  {
+   "text": "그 반지 얘기는 끝났어. 패나 봐.",
+   "face": "rose_clue"
+  }
+ ],
+ "cat_hint_1": [
+  {
+   "text": "처음 온 사람치곤 오래 버티네.",
+   "face": null
+  },
+  {
+   "text": "로제는 셔플을 보여주는 사람이야. 첫날 밤엔 보지도 않고.",
+   "face": null
+  },
+  {
+   "text": "저 바텐더, 두 번째 잔부터 입이 가벼워져.",
+   "face": null
+  },
+  {
+   "text": "장부는 사무실 책상 위에 있어. 문은 잠겨 있지 않아.",
+   "face": null
+  },
+  {
+   "text": "이 집 주인은 지는 걸 싫어하지 않아. 이상하지.",
+   "face": null
+  }
+ ],
+ "cat_hint_2": [
+  {
+   "text": "벽에 걸린 액자, 너만 모르는 얼굴이 있어.",
+   "face": null
+  },
+  {
+   "text": "슬롯머신 밑을 봐. 오래된 건 늘 낮은 데 있어.",
+   "face": null
+  },
+  {
+   "text": "숫자는 중요해. 날짜는 더 중요하고.",
+   "face": null
+  },
+  {
+   "text": "로제가 너를 부를 때 꼬마라고 하잖아. 손님이라고 부를 때를 잘 들어.",
+   "face": null
+  },
+  {
+   "text": "나랑 얘기했으니 이제 액자 앞에 다시 가 봐.",
+   "face": null
+  }
+ ],
+ "cat_hint_3": [
+  {
+   "text": "오늘 밤엔 오버킬이 필요해. 크게 터뜨려야 문이 열려.",
+   "face": null
+  },
+  {
+   "text": "금고 비밀번호가 궁금하면 대가를 내.",
+   "face": null
+  },
+  {
+   "text": "열쇠는 큰 승리 뒤에 오는 법이야.",
+   "face": null
+  },
+  {
+   "text": "영수증엔 거짓말이 없어. 사람만 거짓말을 하지.",
+   "face": null
+  },
+  {
+   "text": "로제는 서두르지 않아. 몇 년이고 기다리는 타입이거든.",
+   "face": null
+  }
+ ],
+ "cat_hint_4": [
+  {
+   "text": "서랍 안의 편지는 네 것이 아니야. 그래도 거기 있어.",
+   "face": null
+  },
+  {
+   "text": "모든 걸 다 봤다면, 마지막 판 전에 반지를 봐.",
+   "face": null
+  },
+  {
+   "text": "오늘이 마지막 밤이야. 라스트 콜은 안 바뀌어.",
+   "face": null
+  },
+  {
+   "text": "이기는 것과 떠나는 건 다른 얘기야.",
+   "face": null
+  },
+  {
+   "text": "네가 잊은 날을, 누군가는 매일 기억했어.",
+   "face": null
+  }
+ ],
+ "balcony": [
+  {
+   "text": "졌구나. 비 냄새 맡으러 나온 거지.",
+   "face": null
+  },
+  {
+   "text": "한 번 진 걸로 끝나진 않아. 여긴 그런 집이야.",
+   "face": null
+  },
+  {
+   "text": "로제는 지금 안에서 웃고 있을 거야. 기분 좋게 웃는 얼굴은 아니고.",
+   "face": null
+  },
+  {
+   "text": "숨 좀 돌려. 테이블은 도망 안 가.",
+   "face": null
+  },
+  {
+   "text": "마커가 하나 줄었네. 셋 다 잃으면 그땐 진짜 끝이야.",
+   "face": null
+  },
+  {
+   "text": "이 도시 불빛, 너 처음 왔을 때랑 똑같아. 넌 기억 못 하겠지만.",
+   "face": null
+  },
+  {
+   "text": "패배는 싸게 배우는 수업이야. 아직은.",
+   "face": null
+  },
+  {
+   "text": "돌아가. 이번엔 네가 먼저 시작하잖아.",
+   "face": null
+  },
+  {
+   "text": "주인은 네가 다시 들어오길 기다려. 말은 안 하겠지만.",
+   "face": null
+  }
+ ],
+ "bartender": [
+  {
+   "text": "라비앙로즈에 오신 걸 환영합니다. 뭐로 드릴까요.",
+   "face": null
+  },
+  {
+   "text": "오너 테이블에 앉는 손님은 드물어요. 대개는 구경만 하죠.",
+   "face": null
+  },
+  {
+   "text": "오너는 술을 안 마셔요. 늘 같은 잔만 들고 있죠.",
+   "face": null
+  },
+  {
+   "text": "칩은 아껴 쓰세요. 이 집은 손님 지갑에 관대하지 않아요.",
+   "face": null
+  },
+  {
+   "text": "슬롯머신은 하룻밤에 열 번만 돌릴 수 있어요. 오너 지시예요.",
+   "face": null
+  },
+  {
+   "text": "저 고양이요? 블랑이에요. 저보다 이 집 사정을 잘 알아요.",
+   "face": null
+  },
+  {
+   "text": "오너가 손님 이야기를 하던데요. 아, 이건 못 들은 걸로.",
+   "face": null
+  },
+  {
+   "text": "비 오는 밤엔 손님이 줄어요. 오늘은 예외네요.",
+   "face": null
+  },
+  {
+   "text": "몇 년 전에도 오너 편을 든 손님이 있었다던데. 소문이에요.",
+   "face": null
+  }
+ ]
+}
