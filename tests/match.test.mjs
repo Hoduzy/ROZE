@@ -51,7 +51,7 @@ test('플레이어만 버스트 = 패배, 로제만 버스트 = 승리', () => {
   const a = setup({ totals: { player: 18, rose: 0 }, cards: ['10H', '2S', '3D'] });
   a.assign(0, 1);
   assert.equal(a.result, 'lose');
-  const b = setup({ totals: { player: 0, rose: 18 }, cards: ['2H', '10S', '3D'] });
+  const b = setup({ totals: { player: 0, rose: 18 }, cards: ['2H', '5S', '3D'] });
   const chips0 = b.run.chips;
   b.assign(0, 1);
   assert.equal(b.result, 'win');
@@ -59,7 +59,7 @@ test('플레이어만 버스트 = 패배, 로제만 버스트 = 승리', () => {
   assert.equal(b.run.chips, chips0 + 100 + CONFIG.chips.turn);
 });
 
-test('오버킬: 로제 라인 +10 이상이면 추가 보상', () => {
+test('오버킬: 로제 라인 + overkillMargin 이상이면 추가 보상', () => {
   const m = setup({ totals: { player: 0, rose: 21 }, cards: ['2H', '10S', '3D'] });
   m.champagneTest = true;
   m.fx.champagne = 1;
@@ -74,7 +74,7 @@ test('오버킬: 로제 라인 +10 이상이면 추가 보상', () => {
 test('음수 카드: Q는 합계를 줄인다(0 아래로도)', () => {
   const m = setup({ totals: { player: 1, rose: 0 }, cards: ['QH', '2S', '3D'] });
   m.assign(0, 1);
-  assert.equal(m.totals.player, -1);
+  assert.equal(m.totals.player, -2);
 });
 
 test('조커: 받는 순간 0 또는 15로 확정', () => {
@@ -182,7 +182,7 @@ test('샴페인 세례: 상대에게 가는 양수 카드만 ×2, 음수/0은 �
   const m2 = setup({ run: mkRun({ hand: ['champagne'] }), totals: { player: 12, rose: 5 }, cards: ['2H', 'QS', '3D'] });
   m2.useTrick(0);
   m2.assign(0, 1);
-  assert.equal(m2.totals.rose, 3);
+  assert.equal(m2.totals.rose, 2);
 });
 
 test('카드 찢기: 나는 받지 않고 남은 2장 중 1장 먹이기, 이후 트릭 잠금', () => {
@@ -278,8 +278,9 @@ test('하우스 룰: 3의 배수 턴마다 추가, 최대 2개(가장 오래된 
   for (let t = 1; t <= 9; t++) {
     m.beginTurn();
     m.confirm();
-    m.slots = [c('JH'), c('JS'), c('JD')]; // 값 0 — 아무도 터지지 않음
+    m.slots = [c('KH'), c('KS'), c('KD')]; // 값 0 — 아무도 터지지 않음
     m.assign(0, 1);
+    while (m.pendingDiscard) m.discardTrick(0);
     const ev = m.endTurn();
     const hr = ev.find((e) => e.type === 'houseRule');
     if (hr) added.push(t);
@@ -367,7 +368,7 @@ test('로제 AI: 모두 알면 플레이어를 버스트시키는 카드를 먹�
 });
 
 test('로제 AI: 블랙잭을 만들 수 있으면 자기 몫으로', () => {
-  const m = setup({ active: 'rose', totals: { player: 2, rose: 18 }, cards: ['3H', '4S', '2D'] });
+  const m = setup({ active: 'rose', totals: { player: 2, rose: 19 }, cards: ['3H', '4S', '2D'] });
   m.roseKnown = m.slots.slice();
   const a = roseChooseAssignment(m, createRng(1));
   assert.equal(a.take, 0);

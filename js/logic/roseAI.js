@@ -53,12 +53,12 @@ export function valueOutcomes(match, card) {
 /**
  * 한쪽(me) 관점의 결과 점수. myT/oppT는 배분 후 합계, myL/oppL은 라인.
  */
-export function outcomeScore(myT, myL, oppT, oppL, lastCall) {
+export function outcomeScore(myT, myL, oppT, oppL, lastCall, overkillAt = 0) {
   const ms = statusOf(myT, myL, lastCall);
   const os = statusOf(oppT, oppL, lastCall);
   if (ms === 'bust' && os === 'bust') return -40;
   if (ms === 'bust') return -100;
-  if (os === 'bust') return 100 + Math.min(20, oppT - oppL);
+  if (os === 'bust') return 100 + Math.min(20, oppT - oppL) + (overkillAt && oppT >= oppL + overkillAt ? 60 : 0);
   let s = 0;
   if (ms === 'blackjack') s += 25;
   if (os === 'blackjack') s -= 30;
@@ -110,6 +110,8 @@ export function bestAssignment(match, who, known, rng, opts = {}) {
   const champ = opts.champagne || 1;
   const hs = opts.handswapChance || 0;
   const insurance = opts.insurance || 0;
+  // 오버킬이 필요한 밤: 상대를 라인+여유 이상으로 터뜨리는 결과에 가산점
+  const okAt = opts.wantOverkill ? match.cfg?.overkillMargin ?? 10 : 0;
   const candidates = [];
   const tear = match.fx?.tear;
   for (const t of tear != null ? [null] : live) {
@@ -125,10 +127,10 @@ export function bestAssignment(match, who, known, rng, opts = {}) {
             const takeAsOpp = a.v > 0 ? a.v * champ : a.v;
             let myT = match.totals[who] + a.v;
             if (insurance && myT > myL) myT = myL - insurance;
-            const normal = outcomeScore(myT, myL, match.totals[opp] + feedV, oppL, lastCall);
+            const normal = outcomeScore(myT, myL, match.totals[opp] + feedV, oppL, lastCall, okAt);
             let s = normal;
             if (hs > 0 && t != null) {
-              const swapped = outcomeScore(match.totals[who], myL, match.totals[opp] + feedV + takeAsOpp, oppL, lastCall);
+              const swapped = outcomeScore(match.totals[who], myL, match.totals[opp] + feedV + takeAsOpp, oppL, lastCall, okAt);
               s = hs * swapped + (1 - hs) * normal;
             }
             score += s * a.p * b.p;

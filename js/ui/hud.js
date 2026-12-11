@@ -3,7 +3,7 @@ import { tweens, Ease, lerp } from '../core/tween.js';
 import { assetUrl } from '../assets/loader.js';
 import { TRICK_IMAGE } from '../assets/manifest.js';
 import { TRICKS, trickThreshold } from '../logic/tricks.js';
-import { SUIT_SYMBOL } from '../logic/rules.js';
+import { SUIT_SYMBOL, CONFIG } from '../logic/rules.js';
 import { HOUSE_RULES } from '../logic/houseRules.js';
 import * as Audio from '../core/audio.js';
 import { G } from '../core/game.js';
@@ -121,7 +121,7 @@ export class StatsPanel {
   set({ night, wins, winsNeeded, needOverkill, overkills, chips, markers, debt }) {
     const n = this.el.querySelector('.stat-night');
     n.innerHTML = `<b>${night}</b>밤 <span>${wins}/${winsNeeded}승</span>${needOverkill ? `<em class="${overkills ? 'ok' : ''}">오버킬 ${overkills ? '✔' : '필요'}</em>` : ''}`;
-    n.dataset.tip = needOverkill ? '3번째 밤은 3승 + 오버킬 1회 이상이 필요하다. 오버킬: 로제 합계가 로제 라인 +10 이상으로 버스트.' : `이번 밤은 ${winsNeeded}승이면 클리어.`;
+    n.dataset.tip = needOverkill ? `3번째 밤은 3승 + 오버킬 1회 이상이 필요하다. 오버킬: 로제 합계가 로제 라인 +${CONFIG.overkillMargin} 이상으로 버스트.` : `이번 밤은 ${winsNeeded}승이면 클리어.`;
     const m = this.el.querySelector('.stat-markers');
     m.innerHTML = '<small>마커</small>' + (markers > 0 ? Array.from({ length: markers }, () => '<i class="marker-icon"></i>').join('') : '<span class="none">없음</span>');
     this.el.querySelector('.stat-debt span').textContent = fmtWon(debt);

@@ -8,7 +8,7 @@ export const HOUSE_RULES = {
   dealer_first: { id: 'dealer_first', name: '딜러 우선', from: 3, desc: '다음 턴도 로제 턴. 한 번 발동하면 사라진다.' },
   tax: { id: 'tax', name: '세금', from: 3, desc: '트릭 1장 쓸 때마다 20칩.' },
   last_call: { id: 'last_call', name: '라스트 콜', from: 4, desc: '블랙잭 리셋 무효. 정확히 라인이면 그냥 생존.' },
-  queen_exit: { id: 'queen_exit', name: '퀸의 퇴장', from: 4, desc: 'Q가 −2 대신 0.' },
+  queen_exit: { id: 'queen_exit', name: '퀸의 퇴장', from: 4, desc: 'Q가 −3 대신 0.' },
 };
 
 export const HOUSE_RULE_IDS = Object.keys(HOUSE_RULES);

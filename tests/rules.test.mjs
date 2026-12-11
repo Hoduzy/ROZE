@@ -6,22 +6,22 @@ import { createRng } from '../js/core/rng.js';
 
 const c = parseCard;
 
-test('카드 값: A=1, 숫자 그대로, J=0, Q=-2, K=5', () => {
+test('카드 값(시뮬레이션 조정 후): A=1, 숫자 그대로, J=-1, Q=-3, K=0', () => {
   assert.equal(cardValue(c('AS')), 1);
   assert.equal(cardValue(c('7H')), 7);
   assert.equal(cardValue(c('10D')), 10);
-  assert.equal(cardValue(c('JC')), 0);
-  assert.equal(cardValue(c('QS')), -2);
-  assert.equal(cardValue(c('KH')), 5);
+  assert.equal(cardValue(c('JC')), -1);
+  assert.equal(cardValue(c('QS')), -3);
+  assert.equal(cardValue(c('KH')), 0);
 });
 
 test('하우스 엣지: 숫자 카드(A~10)만 +1, 그림 카드는 그대로', () => {
   const ctx = { houseEdge: true };
   assert.equal(cardValue(c('AS'), ctx), 2);
   assert.equal(cardValue(c('10S'), ctx), 11);
-  assert.equal(cardValue(c('JS'), ctx), 0);
-  assert.equal(cardValue(c('QS'), ctx), -2);
-  assert.equal(cardValue(c('KS'), ctx), 5);
+  assert.equal(cardValue(c('JS'), ctx), -1);
+  assert.equal(cardValue(c('QS'), ctx), -3);
+  assert.equal(cardValue(c('KS'), ctx), 0);
 });
 
 test('퀸의 퇴장: Q는 0', () => {

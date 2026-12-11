@@ -5,12 +5,12 @@ export const SUITS = ['S', 'H', 'D', 'C'];
 export const SUIT_SYMBOL = { S: '♠', H: '♥', D: '♦', C: '♣' };
 export const SUIT_NAME = { S: '스페이드', H: '하트', D: '다이아', C: '클럽' };
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-export const BASE_VALUES = { A: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: 0, Q: -2, K: 5 };
+export const BASE_VALUES = { A: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: -1, Q: -3, K: 0 };
 export const NUMERIC_RANKS = new Set(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
 export const CONFIG = {
   playerBaseLine: 21,
-  roseLines: [21, 23, 25, 27],
+  roseLines: [22, 23, 25, 28],
   winsNeeded: [2, 3, 3, 3],
   /** 교체 비용: 무료 교체를 다 쓴 다음부터 */
   swapCosts: [20, 40, 80],
@@ -22,10 +22,11 @@ export const CONFIG = {
     { swaps: 9, ms: 180 },
   ],
   /** 로제가 셔플 후 각 카드 위치를 아는 확률(카드마다 독립) */
-  roseTrack: [0.3, 0.45, 0.6, 0.75],
-  overkillMargin: 10,
+  roseTrack: [0, 0.35, 0.45, 0.55],
+  overkillMargin: 6,
   jokerChance: 1 / 3,
-  houseRuleEvery: 3,
+  /** 하우스 룰 추가 주기(밤별, 매치 턴 수가 이 값의 배수일 때) */
+  houseRuleEvery: [2, 3, 3, 3],
   maxHouseRules: 2,
   buyoutBase: 60,
   buyoutStep: 40,

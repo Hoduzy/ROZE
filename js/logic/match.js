@@ -503,7 +503,8 @@ export class Match {
     if (this.phase !== 'resolved') throw new Error('endTurn: phase ' + this.phase);
     if (this.pendingDiscard) throw new Error('endTurn: discard pending');
     const events = [];
-    if (this.allowHouseRules && this.turn % this.cfg.houseRuleEvery === 0) {
+    const every = [].concat(this.cfg.houseRuleEvery);
+    if (this.allowHouseRules && this.turn % every[Math.min(this.night, every.length) - 1] === 0) {
       events.push(...this._addHouseRule());
     }
     let next = otherSide(this.active);
