@@ -7,6 +7,9 @@ import * as Audio from './core/audio.js';
 import { G, DEFAULT_SETTINGS } from './core/game.js';
 import { loadAll } from './assets/loader.js';
 import { newMeta } from './logic/progression.js';
+import { LinePicker } from './logic/lines.js';
+import { createRng } from './core/rng.js';
+import { applyLayoutOverrides } from './ui/layout.js';
 import { initFx, updateFx } from './ui/fx.js';
 import { SCENES } from './scenes/index.js';
 
@@ -55,6 +58,9 @@ async function boot() {
     loadJson('data/hotspots.json', { lounge: [], office: [] }),
   ]);
   G.data = { dialogue, story, clues, hotspots };
+  // 대사 선택기: 게임 엔진과 별개의 난수. 카드 정보를 받지 않는다.
+  G.lines = new LinePicker(dialogue, createRng());
+  applyLayoutOverrides(G.debug);
   setProgress(0.1);
   await loadAll((p) => setProgress(0.1 + p * 0.9));
   if (document.fonts && document.fonts.ready) {

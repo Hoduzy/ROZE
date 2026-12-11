@@ -122,14 +122,15 @@ const FACE_LABEL = {
 
 function faceFeatures(key) {
   const L = 452, R = 572, EY = 318, MY = 404;
-  const st = `stroke="${PAPER}" stroke-width="11" stroke-linecap="round" fill="none"`;
+  const sw = (w) => `stroke="${PAPER}" stroke-width="${w}" stroke-linecap="round" fill="none"`;
+  const st = sw(11);
   const fill = `fill="${PAPER}"`;
-  const lid = (x, tilt = 0) => `<path d="M${x - 30} ${EY + tilt} Q${x} ${EY - 12} ${x + 30} ${EY - tilt}" ${st}/><path d="M${x - 22} ${EY + 8} Q${x} ${EY + 16} ${x + 22} ${EY + 8}" ${st} stroke-width="7"/>`;
+  const lid = (x, tilt = 0) => `<path d="M${x - 30} ${EY + tilt} Q${x} ${EY - 12} ${x + 30} ${EY - tilt}" ${st}/><path d="M${x - 22} ${EY + 8} Q${x} ${EY + 16} ${x + 22} ${EY + 8}" ${sw(7)}/>`;
   const happy = (x) => `<path d="M${x - 28} ${EY + 8} Q${x} ${EY - 22} ${x + 28} ${EY + 8}" ${st}/>`;
   const closed = (x) => `<path d="M${x - 28} ${EY} Q${x} ${EY + 18} ${x + 28} ${EY}" ${st}/>`;
   const round = (x, px = 0) => `<ellipse cx="${x}" cy="${EY}" rx="24" ry="28" ${fill} stroke="${INK}" stroke-width="5"/><circle cx="${x + px}" cy="${EY + 4}" r="11" fill="${INK}"/>`;
   const sharp = (x, dir) => `<path d="M${x - 30} ${EY - dir * 10} L${x + 30} ${EY + dir * 10}" ${st}/><circle cx="${x}" cy="${EY + 12}" r="8" ${fill}/>`;
-  const narrow = (x) => `<path d="M${x - 30} ${EY + 4} L${x + 30} ${EY + 4}" ${st}/><path d="M${x - 30} ${EY - 26} L${x + 30} ${EY - 14 * (x < 512 ? -1 : 1) - 20}" ${st} stroke-width="8"/>`;
+  const narrow = (x) => `<path d="M${x - 30} ${EY + 4} L${x + 30} ${EY + 4}" ${st}/><path d="M${x - 30} ${EY - 26} L${x + 30} ${EY - 14 * (x < 512 ? -1 : 1) - 20}" ${sw(8)}/>`;
   const smile = `<path d="M${MY + 64} ${MY} Q512 ${MY + 30} ${MY + 152} ${MY}" ${st}/>`;
   const smirk = `<path d="M482 ${MY + 6} Q520 ${MY + 22} 552 ${MY - 8}" ${st}/>`;
   const flat = `<path d="M488 ${MY + 6} L536 ${MY + 6}" ${st}/>`;
@@ -141,7 +142,7 @@ function faceFeatures(key) {
   switch (key) {
     case 'rose_greet': return happy(L) + happy(R) + smile + `<g transform="rotate(-12 760 520)">${hand(760, 520)}</g>`;
     case 'rose_idle': return lid(L) + lid(R) + smirk;
-    case 'rose_tease': return lid(L) + happy(R) + smirk + `<path d="M${L - 30} ${EY - 40} Q${L} ${EY - 52} ${L + 30} ${EY - 40}" ${st} stroke-width="8"/>` + `<path d="M548 ${MY - 4} q6 18 -4 26" stroke="${ROSE}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    case 'rose_tease': return lid(L) + happy(R) + smirk + `<path d="M${L - 30} ${EY - 40} Q${L} ${EY - 52} ${L + 30} ${EY - 40}" ${sw(8)}/>` + `<path d="M548 ${MY - 4} q6 18 -4 26" stroke="${ROSE}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
     case 'rose_think': return round(L, 10) + round(R, 10) + flat + hand(560, 470) + `<text x="700" y="250" font-size="90" font-weight="900" fill="${PAPER}" stroke="${INK}" stroke-width="5" font-family="Georgia,serif">…</text>`;
     case 'rose_decide': return sharp(L, 1) + sharp(R, -1) + smirk;
     case 'rose_gift': return happy(L) + happy(R) + smile + `<g transform="translate(700 560) rotate(14)"><rect x="-46" y="-66" width="92" height="132" rx="10" fill="${PAPER}" stroke="${INK}" stroke-width="8"/><text x="0" y="18" text-anchor="middle" font-size="56" fill="${ROSE}" font-family="Georgia,serif">♥</text></g>`;
@@ -174,9 +175,9 @@ function roseSvg(key) {
   <path d="M300 640 C330 600 410 584 452 574 L572 574 C614 584 694 600 724 640 C770 720 760 860 740 1024 L284 1024 C264 860 254 720 300 640Z" fill="url(#ht)"/>
   ${roseGlyph(640, 196, 0.9)}
   ${faceFeatures(key)}
-  <rect x="262" y="904" width="500" height="92" rx="20" fill="${INK}" stroke="${PAPER}" stroke-width="5"/>
-  <text x="512" y="946" text-anchor="middle" font-size="38" font-weight="700" fill="${PAPER}" font-family="Arial,sans-serif">${key}</text>
-  <text x="512" y="984" text-anchor="middle" font-size="30" fill="${ROSE}" font-family="sans-serif">${FACE_LABEL[key] || ''}</text>
+  <rect x="332" y="700" width="360" height="84" rx="18" fill="${INK}" stroke="${PAPER}" stroke-width="5"/>
+  <text x="512" y="738" text-anchor="middle" font-size="30" font-weight="700" fill="${PAPER}" font-family="Arial,sans-serif">${key}</text>
+  <text x="512" y="772" text-anchor="middle" font-size="26" fill="${ROSE}" font-family="sans-serif">${FACE_LABEL[key] || ''}</text>
 </svg>`;
 }
 
