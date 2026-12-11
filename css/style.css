@@ -549,6 +549,7 @@ body.touch .hotspot-label { opacity: .85; }
 .gal-card span b { font-family: var(--font-display); color: var(--gold); margin-right: 10px; }
 .gal-card.locked { cursor: default; }
 .gal-card.locked img { filter: brightness(0) contrast(1); opacity: .9; }
+.gal-card.locked::before { content: "?"; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-family: var(--font-logo); font-size: 150px; color: rgba(243,234,216,.14); z-index: 1; }
 .gal-note { margin-top: 20px; font-size: 22px; opacity: .75; }
 .clue-grid { grid-template-columns: repeat(2, 1fr); }
 .clue-entry { display: flex; gap: 20px; padding: 18px; background: rgba(8,7,8,.8); border: 4px solid var(--paper); border-radius: 16px; }

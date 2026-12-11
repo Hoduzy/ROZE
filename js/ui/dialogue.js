@@ -271,8 +271,15 @@ export class VnStage {
    *  {bg} {rose: face|false} {cat: key|false} {cg: key|false} {s, t, f} {t} {choice:[{t, v}], var}
    *  {label} {goto} {if:'var=값', goto} {wait} {sfx} {bgm} {fx} {call}
    */
+  /** 씬을 떠날 때: 진행 중인 스크립트를 멈춘다(남은 줄의 효과음·연출이 다음 씬에서 터지지 않게) */
+  cancel() {
+    this.cancelled = true;
+    this.box.skipping = true;
+    this.box.advance();
+  }
+
   async run(script, opts = {}) {
-    if (!Array.isArray(script)) return this.vars;
+    if (!Array.isArray(script) || this.cancelled) return this.vars;
     this.skipBtn.classList.toggle('hidden', !opts.skippable);
     this.box.skipping = false;
     const labels = {};
@@ -282,6 +289,7 @@ export class VnStage {
     let pc = 0;
     let guard = 0;
     while (pc < script.length && guard++ < 5000) {
+      if (this.cancelled) break;
       const c = script[pc++];
       if (!c) continue;
       if (c.end) break;
@@ -292,6 +300,7 @@ export class VnStage {
         this.box.hide();
         await this.showCg(c.cg);
       }
+      if (this.cancelled) break;
       if (c.sfx) Audio.sfx(c.sfx);
       if (c.bgm) Audio.playBgm(c.bgm);
       if (c.fx) runFx(c.fx);

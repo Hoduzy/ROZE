@@ -24,7 +24,7 @@ Node가 있다면 `node tools/serve.mjs 8000`도 된다.
 ```bash
 node --test            # 또는 node --test tests/*.test.mjs  (규칙·판정·AI·데이터·엔딩 5종 도달)
 node tools/sim.mjs     # 밤별 10,000매치 밸런스 시뮬레이션. 11장 목표 밖이면 종료 코드 1
-node tools/sim.mjs 2000 7     # 밤별 매치 수, 시드 지정 (--json 으로 JSON 출력)
+node tools/sim.mjs 2000 7     # 밤별 매치 수, 시드 지정 (--json 으로 JSON 출력). 매치 수가 적으면 경계값(랜덤 봇 4밤 평균 턴 5.0 근처)이 표본 오차로 살짝 벗어날 수 있다
 ```
 
 ## GitHub Pages 배포

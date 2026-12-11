@@ -40,8 +40,7 @@ export class OpeningScene {
   }
   exit() {
     this.alive = false;
-    this.stage.box.skipping = true;
-    this.stage.box.advance();
+    this.stage.cancel();
   }
   update(dt) {
     this.stage.update(dt);

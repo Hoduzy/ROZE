@@ -10,7 +10,7 @@ import { newMeta } from './logic/progression.js';
 import { LinePicker } from './logic/lines.js';
 import { createRng } from './core/rng.js';
 import { applyLayoutOverrides } from './ui/layout.js';
-import { initFx, updateFx } from './ui/fx.js';
+import { initFx, updateFx, clearParticles } from './ui/fx.js';
 import { SCENES } from './scenes/index.js';
 
 async function loadJson(path, fallback) {
@@ -38,6 +38,8 @@ async function boot() {
   initInput(stage, G.overlayRoot);
   setButtonSound((btn) => Audio.sfx(btn.dataset.sfx || 'button'));
   initFx(document.getElementById('fx'));
+  // 씬이 바뀌면 이전 씬의 파티클(꽃잎, 칩 등)을 지운다
+  document.addEventListener('scene-exit', () => clearParticles());
   // 브라우저 정책: 첫 탭/키 입력에서 오디오 잠금 해제
   const unlockAudio = () => Audio.unlock();
   document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });

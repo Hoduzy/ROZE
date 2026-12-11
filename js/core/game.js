@@ -74,6 +74,7 @@ export const G = {
           console.warn(e);
         }
         this.current.el?.remove();
+        document.dispatchEvent(new CustomEvent('scene-exit'));
       } else {
         fade.style.opacity = 1;
       }
