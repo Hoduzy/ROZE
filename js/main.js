@@ -61,6 +61,10 @@ async function boot() {
   // 대사 선택기: 게임 엔진과 별개의 난수. 카드 정보를 받지 않는다.
   G.lines = new LinePicker(dialogue, createRng());
   applyLayoutOverrides(G.debug);
+  if (G.debug) {
+    const o = Save.load('hotspotOverride', null);
+    if (o && typeof o === 'object') G.data.hotspots = { ...G.data.hotspots, ...o };
+  }
   setProgress(0.1);
   await loadAll((p) => setProgress(0.1 + p * 0.9));
   if (document.fonts && document.fonts.ready) {

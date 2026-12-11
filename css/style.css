@@ -373,3 +373,26 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 
 .tbl-hud.view-down .tbl-prompt { bottom: auto; top: 160px; }
 .cam-down { bottom: 22px; }
+
+/* ───────── 디버그 ───────── */
+.dbg { position: fixed; right: 8px; top: 8px; z-index: 2000; font: 13px/1.4 system-ui, sans-serif; color: #eee; }
+.dbg-toggle { background: #c3173f; color: #fff; border: 2px solid #fff; border-radius: 6px; padding: 6px 10px; font-weight: 700; cursor: pointer; }
+.dbg-panel { position: absolute; right: 0; top: 36px; width: 360px; max-height: calc(100vh - 60px); overflow: auto; background: rgba(12,12,14,.95); border: 2px solid #c3173f; border-radius: 8px; padding: 8px 10px; }
+.dbg-panel.hidden { display: none; }
+.dbg-panel h4 { margin: 8px 0 4px; color: #f0cf6a; font-size: 13px; }
+.dbg-panel .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 3px 0; }
+.dbg-panel button { background: #333; color: #fff; border: 1px solid #777; border-radius: 4px; padding: 3px 7px; cursor: pointer; font-size: 12px; }
+.dbg-panel button:hover { background: #555; }
+.dbg-panel textarea { width: 100%; height: 90px; font: 11px monospace; background: #000; color: #9f9; border: 1px solid #555; }
+.dbg-panel .slider span { width: 90px; }
+.dbg-panel .slider input { flex: 1; }
+body.dbg-reveal .card[data-dbg]::after { content: attr(data-dbg); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #ff0; color: #000; font: 700 22px monospace; padding: 2px 6px; border: 2px solid #000; pointer-events: none; }
+.dbg-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed #0ff; display: none; z-index: 45; pointer-events: none; }
+.dbg-guide.base { border-color: #f0f; }
+.dbg-guide::after { content: attr(data-label); position: absolute; left: 10px; top: -28px; background: #000; color: #0ff; font: 18px monospace; padding: 1px 6px; }
+.dbg-guide.base::after { color: #f0f; top: 4px; }
+body.dbg-guides .dbg-guide { display: block; }
+body.dbg-hotspots .hotspot { outline: 3px dashed #0ff !important; background: rgba(0,255,255,.18) !important; cursor: move !important; }
+body.dbg-hotspots .hotspot::before { content: attr(data-id); position: absolute; left: 4px; top: 4px; background: #000; color: #0ff; font: 16px monospace; padding: 0 4px; }
+.hot-resize { display: none; position: absolute; right: -8px; bottom: -8px; width: 24px; height: 24px; background: #0ff; border: 2px solid #000; cursor: nwse-resize; }
+body.dbg-hotspots .hot-resize { display: block; }

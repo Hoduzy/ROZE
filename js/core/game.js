@@ -47,11 +47,16 @@ export const G = {
   },
 
   async goto(name, params = {}, opts = {}) {
-    const next = this.scenes[name];
+    let next = this.scenes[name];
     if (!next) throw new Error('unknown scene ' + name);
     if (this._transitioning) {
       // 전환 중이면 끝난 다음 실행
       await this._transitioning;
+    }
+    // 비동기 흐름을 가진 씬은 들어갈 때마다 새 인스턴스(이전 흐름은 exit에서 중단된 채로 남는다)
+    if (next.constructor.fresh) {
+      next = new next.constructor(this);
+      this.scenes[name] = next;
     }
     let resolveT;
     this._transitioning = new Promise((r) => (resolveT = r));

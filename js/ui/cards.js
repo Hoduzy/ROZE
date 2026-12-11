@@ -2,7 +2,7 @@
 // 위치/회전/플립은 JS 상태 → CSS transform. 3D 플립은 perspective + rotateY.
 import { tweens, Ease, lerp } from '../core/tween.js';
 import { assetUrl } from '../assets/loader.js';
-import { SUIT_SYMBOL } from '../logic/rules.js';
+import { SUIT_SYMBOL, cardLabel } from '../logic/rules.js';
 
 export const CARD_W = 180;
 export const CARD_H = 270;
@@ -60,6 +60,7 @@ export class CardView {
     this.value = value;
     this.front.innerHTML = cardFrontHTML(card, value);
     this.el.dataset.cardId = card ? card.id : '';
+    this.el.dataset.dbg = card ? `${cardLabel(card)} (${value ?? '?'})` : '';
   }
   setValue(value) {
     if (value === this.value || !this.card) return;

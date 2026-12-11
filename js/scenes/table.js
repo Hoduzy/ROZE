@@ -30,6 +30,7 @@ const PLAYER_PILE = { x: 190, y: 1300 };
 const ROSE_PILE = { x: 1360, y: 846 };
 
 export class TableScene {
+  static fresh = true;
   constructor(G) {
     this.G = G;
     this.el = document.createElement('div');
@@ -63,6 +64,12 @@ export class TableScene {
     this.tableImg.className = 'tbl-table-img';
     this.tableLayer.append(this.felt, this.tableImg);
     this.world.appendChild(this.tableLayer);
+
+    this.guideRail = document.createElement('div');
+    this.guideRail.className = 'dbg-guide rail';
+    this.guideBase = document.createElement('div');
+    this.guideBase.className = 'dbg-guide base';
+    this.world.append(this.guideRail, this.guideBase);
 
     this.piles = document.createElement('div');
     this.piles.className = 'tbl-piles';
@@ -155,6 +162,10 @@ export class TableScene {
     this.piles.querySelector('.pile-shoe').style.top = sy - CARD_H / 2 + 'px';
     this.piles.querySelector('.pile-discard').style.top = DISCARD.y - CARD_H / 2 + 'px';
     this.actionBar.style.top = sy + CARD_H / 2 + 40 + 'px';
+    this.guideRail.style.top = tl + 'px';
+    this.guideRail.dataset.label = `TABLE_LINE ${tl}`;
+    this.guideBase.style.top = tl + LAYOUT.ROSE_SINK + 'px';
+    this.guideBase.dataset.label = `캐릭터 아래 끝 ${tl + LAYOUT.ROSE_SINK} (SINK ${LAYOUT.ROSE_SINK})`;
   }
 
   // ───────── 씬 수명주기 ─────────
