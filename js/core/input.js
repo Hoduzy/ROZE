@@ -53,6 +53,7 @@ export function initInput(stage, overlay) {
   let start = null;
   let lpTimer = 0;
   stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') document.body.classList.add('touch');
     hideTooltip();
     const p = toLogical(e.clientX, e.clientY);
     start = { x: p.x, y: p.y, t: performance.now(), id: e.pointerId, target: e.target };

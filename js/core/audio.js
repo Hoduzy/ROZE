@@ -19,3 +19,6 @@ export function sfx(name, opts) {}
 export function playBgm(name) {}
 export function stopBgm() {}
 export function heartbeat(on) {}
+export function isUnlocked() {
+  return !!ctx;
+}

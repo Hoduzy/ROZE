@@ -38,6 +38,10 @@ async function boot() {
   initInput(stage, G.overlayRoot);
   setButtonSound((btn) => Audio.sfx(btn.dataset.sfx || 'button'));
   initFx(document.getElementById('fx'));
+  // 브라우저 정책: 첫 탭/키 입력에서 오디오 잠금 해제
+  const unlockAudio = () => Audio.unlock();
+  document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+  document.addEventListener('keydown', unlockAudio, { once: true, capture: true });
 
   const params = new URLSearchParams(location.search);
   G.debug = params.get('debug') === '1';

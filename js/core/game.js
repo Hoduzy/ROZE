@@ -1,6 +1,7 @@
 // 전역 게임 컨텍스트. 씬, 설정, 영구 데이터(meta), 현재 런(run)을 한곳에서 관리한다.
 import * as Save from './save.js';
 import { tweens } from './tween.js';
+import { newMeta } from '../logic/progression.js';
 
 export const DEFAULT_SETTINGS = {
   bgm: 0.55,
@@ -26,6 +27,7 @@ export const G = {
   busy: false,
   sceneParams: null,
 
+  newMeta,
   saveSettings() {
     Save.store('settings', this.settings);
   },
