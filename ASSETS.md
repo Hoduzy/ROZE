@@ -13,7 +13,7 @@
 | `char` | rose_greet, rose_idle, rose_tease, rose_think, rose_decide, rose_gift, rose_impressed, rose_warning, rose_cheat, rose_houserule, rose_blackjack, rose_win, rose_lose, rose_clue, rose_true | 지시서 1024×1024 / **실제 1254×1254**, 투명 배경, 허리에서 이미지 아래 끝으로 일직선 잘림 |
 | `cat` | cat_idle, cat_talk | 1254×1254 투명 |
 | `bg` | bg_room, table, bg_lounge, bg_office, bg_balcony, op_alley, op_entrance, key_art | 1536×1024. `table.png`는 위가 투명하고 아래에 레일 + 펠트. 실제 그림은 레일 윗선이 높이의 74%(760px) 지점 |
-| `cg` | end_contract, **end_contract_alt**, end_freedom, end_stay, end_true, end_secret | 1536×1024. `end_contract_alt`는 지시서 표에 없던 추가 컷 |
+| `cg` | end_contract, **end_contract_alt**, end_freedom, end_stay, end_true, end_secret, office_sofa, special_office_drawer, special_office, special_office_after | 1536×1024. `end_contract_alt`는 지시서 표에 없던 추가 컷. 사무실 4장은 숨겨진 사무실 이벤트용 |
 | `ui` | card_back (1024×1536), chip (1254²), emblem (1254²), hands (1536×1024 투명) | |
 | `trick` | trick_mirror, trick_hawkeye, trick_counting, trick_breath, trick_insurance, trick_ace, trick_reshuffle, trick_tear, trick_champagne, trick_swap | 1254×1254 투명 |
 | `clue` | clue_ledger, clue_drink_note, clue_old_chip, clue_photo, clue_receipt, clue_contract_draft, clue_letter, clue_ring | 1254×1254 투명 |
@@ -39,6 +39,10 @@
 | `end_stay` | GOOD 엔딩("남는다") |
 | `end_true` | TRUE 엔딩 |
 | `end_secret` | SECRET 엔딩 |
+| `office_sofa` | 사무실 소파 — 일반 소파 이벤트(CG 1, 밤마다 한 번) |
+| `special_office_drawer` | 사무실 서랍 속 숨겨진 물건(3밤부터, 단서 `clue_condom` 발견 연출) |
+| `special_office` | 숨겨진 사무실 특별 이벤트(CG 2), 갤러리 "특별 CG #1" |
+| `special_office_after` | 특별 이벤트 직후(CG 3), 갤러리 "특별 CG #2" |
 | `card_back` | 덱(슈), 뒤집힌 카드, 몬테 셔플 |
 | `chip` | HUD 칩 표시, 결과 화면, 칩 분수 연출 |
 | `emblem` | 타이틀 로고 위 엠블럼 |

@@ -41,6 +41,8 @@ export class EndingScene {
   async runScript(key) {
     if (!this.alive) return {};
     const s = this.G.data.story[key];
+    // TRUE 엔딩의 추가 대사: 이번 판에서 숨겨진 사무실 특별 이벤트를 본 경우에만
+    this.stage.vars.specialOffice = !!this.G.run?.flags?.specialOfficeDone;
     return this.stage.run(s || [], { skippable: true });
   }
 

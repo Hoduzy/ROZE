@@ -505,6 +505,15 @@ export class TableScene {
     }
     if (this.tutorial) {
       await this.tut('intro');
+    } else if (P.takeSpecialMatchLine(run)) {
+      // 숨겨진 사무실 특별 이벤트 다음 매치: 한 번만 다른 첫 대사
+      G.saveRun(run.savePoint);
+      for (const l of G.data.story.special_office_match || []) {
+        if (l.f) this.rose.setFace(l.f);
+        await this.dlg.say(l.s || '로제', l.t);
+        this.guard();
+      }
+      this.dlg.hide();
     } else {
       this.say('match_start', 'rose_greet');
       await this.w(900);

@@ -1,6 +1,8 @@
-// 사무실: 열쇠(3밤 오버킬)로 들어간다. 책상(영수증), 금고(4자리 다이얼, 계약서 초안), 서랍(4밤 편지), 선반/그림.
+// 사무실: 열쇠(3밤 오버킬)로 들어간다. 책상(영수증), 금고(4자리 다이얼, 계약서 초안), 서랍(4밤 편지), 선반/그림,
+// 소파(일반 소파 이벤트 / 서랍 속 숨겨진 물건을 본 뒤에는 특별 이벤트, 한 런에 한 번).
 import { Room } from '../ui/room.js';
-import { DialogueBox, showClueItem } from '../ui/dialogue.js';
+import { DialogueBox, VnStage, showClueItem } from '../ui/dialogue.js';
+import { assetUrl } from '../assets/loader.js';
 import { StatsPanel } from '../ui/hud.js';
 import * as P from '../logic/progression.js';
 import * as Audio from '../core/audio.js';
@@ -58,8 +60,13 @@ export class OfficeScene {
   }
   exit() {
     this.alive = false;
+    this.stage?.cancel();
+    Audio.heartbeat(false);
+    Audio.duckBgm(false);
   }
-  update() {}
+  update(dt) {
+    this.stage?.update(dt);
+  }
   refresh() {
     const run = this.G.run;
     const c = P.nightConfig(run.night);
@@ -117,15 +124,157 @@ export class OfficeScene {
             await this.dlg.choose([{ t: '읽지 않는다' }], this.G.data.story.office?.letter_choice || '편지를 읽을까?');
             P.findClue(run, meta, 'clue_letter');
             await this.foundClue('clue_letter');
-          } else if (P.hasClue(run, 'clue_letter')) await this.narrate('drawer_none');
+          } else if (P.canFindSpecialOfficeClue(run)) await this.findSpecialItem();
+          else if (P.hasClue(run, 'clue_letter')) await this.narrate('drawer_none');
           else await this.narrate('drawer_locked');
         });
+      case 'sofa':
+        // 숨겨진 물건을 발견했을 때만(그리고 아직 안 봤을 때만) 특별 이벤트. 아니면 기존 소파
+        return this.lock(() => (P.sofaEventKind(run) === 'special' ? this.specialEvent() : this.sofaNormal()));
       case 'safe':
         if (run.flags.safeOpened) return this.lock(() => this.narrate('safe_open'));
         return this.lock(() => this.safeDial());
       default:
         return null;
     }
+  }
+
+  // ───────── 소파 / 숨겨진 사무실 ─────────
+
+  /** 서랍 속 숨겨진 물건: 서랍 내부 그림을 보여 준 뒤 발견 처리(이벤트는 시작하지 않는다) */
+  async findSpecialItem() {
+    const G = this.G;
+    const run = G.run;
+    const lines = G.data.story.office?.special_drawer || [];
+    for (const l of lines) {
+      if (!this.alive) return;
+      if (l.call === 'drawer_cg') {
+        this.dlg.hide();
+        await this.showDrawerCg();
+        // 그림을 확인한 뒤에 획득
+        if (P.findSpecialOfficeClue(run)) G.saveRun('lounge');
+        continue;
+      }
+      await this.dlg.say(l.s || '', l.t);
+    }
+    // 만약 대사 데이터가 비어 있어도 발견은 처리한다
+    if (P.findSpecialOfficeClue(run)) G.saveRun('lounge');
+  }
+
+  /** 서랍 내부 그림(탭하면 닫힘). 움직임 줄이기면 줌 없이 페이드만 */
+  async showDrawerCg() {
+    const el = document.createElement('div');
+    el.className = 'special-drawer';
+    el.innerHTML = `<img alt=""><div class="special-drawer-card"><div class="clue-zoom-label">숨겨진 물건</div><div class="clue-zoom-name">서랍 깊숙한 곳</div><div class="clue-zoom-hint">탭해서 닫기</div></div>`;
+    const img = el.querySelector('img');
+    img.src = assetUrl('special_office_drawer');
+    this.el.appendChild(el);
+    Audio.sfx('clue');
+    const still = this.G.settings.reduceMotion;
+    await tweens.to({
+      duration: 700,
+      ease: Ease.easeOutCubic,
+      update: (e) => {
+        el.style.opacity = String(e);
+        if (!still) img.style.transform = `scale(${1.06 - 0.06 * e})`;
+      },
+    });
+    await new Promise((resolve) => el.addEventListener('click', resolve, { once: true }));
+    await tweens.to({ duration: 300, update: (e) => (el.style.opacity = String(1 - e)) });
+    el.remove();
+  }
+
+  /** 대화 장면(배경 = 사무실)을 사무실 위에 띄워 스크립트를 재생한다 */
+  async playScene(key, onCommand) {
+    const stage = new VnStage(this.el, { onCommand });
+    stage.el.classList.add('office-vn');
+    stage.setBg('bg_office', true);
+    this.stage = stage;
+    try {
+      await stage.run(this.G.data.story[key] || [], { skippable: true });
+      return stage.vars;
+    } finally {
+      this.stage = null;
+      if (this.alive) {
+        await tweens.to({ duration: 300, update: (e) => (stage.el.style.opacity = String(1 - e)) });
+      }
+      stage.destroy();
+    }
+  }
+
+  /** 기존 일반 소파: 밤마다 한 번 로제와 마주치고(CG 1), 그 뒤로는 짧은 묘사 */
+  async sofaNormal() {
+    const run = this.G.run;
+    if (run.flags.sofaNight === run.night) return this.narrate('sofa');
+    run.flags.sofaNight = run.night;
+    await this.playScene('office_sofa', (cmd) => {
+      if (cmd === 'door_close') Audio.sfx('door', true);
+    });
+    this.G.saveRun('lounge');
+  }
+
+  /** 특별 이벤트(CG 2 → 시간 경과 → CG 3). 끝나면 라운지로 */
+  async specialEvent() {
+    const G = this.G;
+    const run = G.run;
+    const black = document.createElement('div');
+    black.className = 'office-black';
+    const fade = (to, ms) => {
+      const from = Number(black.style.opacity || 0);
+      return tweens.to({ duration: ms, ease: Ease.easeInOutCubic, update: (e) => (black.style.opacity = String(from + (to - from) * e)) });
+    };
+    const skipping = () => !!this.stage?.box.skipping;
+    try {
+      await this.playScene('office_special', async (cmd) => {
+        const stage = this.stage;
+        if (!stage) return;
+        if (!black.isConnected) stage.el.insertBefore(black, stage.box.el);
+        switch (cmd) {
+          case 'door_open':
+            Audio.sfx('door');
+            break;
+          case 'door_close':
+            Audio.sfx('door', true);
+            break;
+          case 'intimate':
+            // BGM을 낮추고 심장 박동
+            Audio.duckBgm(true, 0.35);
+            Audio.heartbeat(true, 68, 0.45);
+            break;
+          case 'heartbeat_rise': {
+            // 약 3초: 대화창을 숨기고 심장 박동을 점점 크게
+            stage.box.hide();
+            const steps = skipping() ? 1 : 6;
+            for (let i = 1; i <= steps; i++) {
+              Audio.heartbeat(true, 68 + i * 6, 0.45 + i * 0.15);
+              if (!skipping()) await tweens.wait(500, { realTime: true });
+            }
+            break;
+          }
+          case 'blackout':
+            // 검게 페이드 아웃(직접적인 묘사 없이 시간 경과로)
+            await fade(1, skipping() ? 100 : 1400);
+            Audio.heartbeat(false);
+            if (!skipping()) await tweens.wait(900, { realTime: true });
+            break;
+          case 'timeskip':
+            Audio.duckBgm(true, 0.6);
+            await fade(0, skipping() ? 100 : 1600);
+            break;
+          default:
+            break;
+        }
+      });
+    } finally {
+      Audio.heartbeat(false);
+      Audio.duckBgm(false);
+    }
+    // 끝까지 본 경우에만 완료(도중에 나가면 다음에 다시)
+    if (!this.alive) return;
+    P.completeSpecialOffice(run, G.meta);
+    G.saveMeta();
+    G.saveRun('lounge');
+    G.goto('lounge', {});
   }
 
   /** 4자리 다이얼 금고 */

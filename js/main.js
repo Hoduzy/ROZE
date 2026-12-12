@@ -6,7 +6,7 @@ import * as Save from './core/save.js';
 import * as Audio from './core/audio.js';
 import { G, DEFAULT_SETTINGS } from './core/game.js';
 import { loadAll, placeholderKeys } from './assets/loader.js';
-import { newMeta } from './logic/progression.js';
+import { newMeta, galleryOf } from './logic/progression.js';
 import { LinePicker } from './logic/lines.js';
 import { createRng } from './core/rng.js';
 import { applyLayoutOverrides } from './ui/layout.js';
@@ -51,6 +51,7 @@ async function boot() {
   G.settings = { ...DEFAULT_SETTINGS, ...(Save.load('settings', {}) || {}) };
   const meta = Save.load('meta', null);
   G.meta = meta && typeof meta === 'object' ? { ...newMeta(), ...meta } : newMeta();
+  galleryOf(G.meta);
   applyMotionSettings();
   G.applySettings = applyMotionSettings;
 

@@ -200,6 +200,13 @@ const SFX = {
     setTimeout(() => ctx && SFX.chip(), 250);
     setTimeout(() => ctx && SFX.chip(), 500);
   },
+  // 문 열림/닫힘: 손잡이 딸깍 + 경첩 삐걱 + 낮은 쿵
+  door: (close = false) => {
+    noise({ d: 0.05, v: 0.25, f: 2600, q: 3 });
+    if (!close) noise({ t: 0.08, a: 0.25, d: 0.5, v: 0.08, filter: 'bandpass', f: 900, f2: 1400, q: 8 });
+    tone({ f: 85, f2: 50, t: close ? 0.05 : 0.55, a: 0.004, d: 0.3, v: 0.5 });
+    noise({ t: close ? 0.05 : 0.55, d: 0.18, v: 0.25, filter: 'lowpass', f: 500 });
+  },
   heart: (v = 1) => {
     tone({ f: 70, f2: 45, a: 0.005, d: 0.14, v: 0.45 * v });
     tone({ f: 62, f2: 40, t: 0.18, a: 0.005, d: 0.16, v: 0.32 * v });
@@ -224,19 +231,23 @@ export function sfx(name, opts) {
 // ───────── 심장 박동 (버스트 직전) ─────────
 let heartTimer = 0;
 let heartBpm = 0;
-export function heartbeat(on, bpm = 84) {
+let heartVol = 1;
+/** 심장 박동. vol로 크기(기본 1)를 바꿀 수 있고, 켜진 상태에서 다시 부르면 빠르기·크기만 바뀐다 */
+export function heartbeat(on, bpm = 84, vol = 1) {
   if (!on) {
     heartBpm = 0;
+    heartVol = 1;
     clearTimeout(heartTimer);
     heartTimer = 0;
     return;
   }
   const was = heartBpm;
   heartBpm = bpm;
+  heartVol = vol;
   if (was) return;
   const beat = () => {
     if (!heartBpm) return;
-    sfx('heart', 1);
+    sfx('heart', heartVol);
     heartTimer = setTimeout(beat, 60000 / heartBpm);
   };
   beat();

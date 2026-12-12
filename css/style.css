@@ -635,3 +635,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .fa-side button, .fa-side select { background: #333; color: #fff; border: 1px solid #777; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
 .fa-json { height: 180px; font: 11px monospace; background: #000; color: #9f9; border: 1px solid #555; }
 .fa-help { margin: 0; font-size: 12px; opacity: .7; }
+
+/* 사무실: 소파 이벤트·특별 이벤트(대화 장면을 사무실 위에), 서랍 속 숨겨진 물건 */
+.office-vn { z-index: 60; }
+.office-black { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 20; pointer-events: none; }
+.special-drawer { position: absolute; inset: 0; z-index: 70; background: #000; cursor: pointer; overflow: hidden; }
+.special-drawer img { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; object-fit: cover; }
+.special-drawer-card { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 18px 40px; background: rgba(8,7,8,.9); border: 5px solid var(--paper); border-radius: 18px; text-align: center; color: var(--paper); }

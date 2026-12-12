@@ -52,7 +52,7 @@ export function newMeta() {
   return {
     vipPoints: 0,
     carryChips: 0,
-    gallery: { endings: [], clues: [], faces: [] },
+    gallery: { endings: [], clues: [], faces: [], special: [] },
     tutorialDone: false,
     runs: 0,
     clears: 0,
@@ -93,6 +93,11 @@ export function newRun(meta) {
       safeHintBought: false,
       slotSpins: 0,
       ringAsked: false,
+      // 숨겨진 사무실: 서랍 속 물건 발견 / 특별 이벤트 완료 / 다음 매치 첫 대사 대기
+      specialOfficeClue: false,
+      specialOfficeDone: false,
+      specialOfficeMatchLine: false,
+      sofaNight: 0,
     },
     stats: { matches: 0, wins: 0, losses: 0, draws: 0, overkills: 0 },
     savePoint: null,
@@ -429,6 +434,50 @@ export function spinSlot(run, bet, rng) {
   const res = slotPayout(reels, bet);
   run.chips += res.payout;
   return { reels, ...res, bet };
+}
+
+// ───────── 숨겨진 사무실 특별 이벤트 ─────────
+// 3밤부터 사무실 서랍에서 숨겨진 물건(clue_condom)을 발견할 수 있다. 엔딩 조건의 단서 8개와는 별개다.
+// 발견만으로는 아무 일도 일어나지 않고, 그 뒤 소파를 눌렀을 때만 특별 이벤트가 시작된다(한 런에 한 번).
+export const SPECIAL_OFFICE_CLUE = 'clue_condom';
+/** 갤러리 '특별 CG' (이벤트를 마치면 둘 다 열린다) */
+export const SPECIAL_CGS = [
+  { cg: 'special_office', title: '오늘만큼은', sub: '숨겨진 사무실 #1' },
+  { cg: 'special_office_after', title: '우리 둘만의 비밀', sub: '숨겨진 사무실 #2' },
+];
+
+export function canFindSpecialOfficeClue(run) {
+  return !!run && run.night >= 3 && !run.flags.specialOfficeClue && !run.flags.specialOfficeDone;
+}
+/** 서랍에서 발견. 플래그만 저장하고 이벤트는 시작하지 않는다 */
+export function findSpecialOfficeClue(run) {
+  if (!canFindSpecialOfficeClue(run)) return false;
+  run.flags.specialOfficeClue = true;
+  return true;
+}
+/** 소파를 눌렀을 때: 'special'(특별 이벤트) / 'normal'(기존 소파) */
+export function sofaEventKind(run) {
+  return run?.flags.specialOfficeClue && !run.flags.specialOfficeDone ? 'special' : 'normal';
+}
+/** 특별 이벤트 완료: 다시 일어나지 않게 하고, 다음 매치 첫 대사를 예약하고, 갤러리 CG를 연다 */
+export function completeSpecialOffice(run, meta) {
+  run.flags.specialOfficeDone = true;
+  run.flags.specialOfficeMatchLine = true;
+  const g = galleryOf(meta);
+  for (const { cg } of SPECIAL_CGS) if (!g.special.includes(cg)) g.special.push(cg);
+}
+/** 다음 매치 시작 때 한 번만 true */
+export function takeSpecialMatchLine(run) {
+  if (!run?.flags.specialOfficeMatchLine) return false;
+  run.flags.specialOfficeMatchLine = false;
+  return true;
+}
+/** 예전 세이브에 없는 갤러리 칸을 채운다 */
+export function galleryOf(meta) {
+  if (!meta.gallery || typeof meta.gallery !== 'object') meta.gallery = newMeta().gallery;
+  const g = meta.gallery;
+  for (const k of Object.keys(newMeta().gallery)) if (!Array.isArray(g[k])) g[k] = [];
+  return g;
 }
 
 // ───────── 데이터 검증/복구 ─────────

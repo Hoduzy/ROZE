@@ -1,4 +1,4 @@
-// 갤러리: 엔딩 CG(잠긴 건 실루엣), 단서 도감, 로제 표정 모음(본 것만), VIP 등급 현황, 음악 다시 듣기.
+// 갤러리: 엔딩 CG(잠긴 건 실루엣), 특별 CG(숨겨진 사무실), 단서 도감, 로제 표정 모음(본 것만), VIP 등급 현황, 음악 다시 듣기.
 import { assetUrl } from '../assets/loader.js';
 import { ROSE_FACES, BGM_TRACKS } from '../assets/manifest.js';
 import * as P from '../logic/progression.js';
@@ -11,6 +11,7 @@ const TABS = [
   ['clues', '단서 도감'],
   ['faces', '로제 표정'],
   ['vip', 'VIP 등급'],
+  ['special', '특별 CG'],
   ['music', '음악'],
 ];
 const MUSIC_NOTE = {
@@ -63,17 +64,15 @@ export class GalleryScene {
           return `<button class="gal-card ${open ? '' : 'locked'}" data-cg="${open ? cg : ''}"><img src="${assetUrl(cg)}" alt=""><span><b>${title}</b>${open ? b : '???'}</span></button>`;
         })
         .join('')}</div><div class="gal-note">엔딩 ${g.endings.length}/5</div>`;
-      body.querySelectorAll('[data-cg]').forEach((c) =>
-        c.addEventListener('click', () => {
-          if (!c.dataset.cg) return;
-          Audio.sfx('button');
-          const v = document.createElement('div');
-          v.className = 'cg-view';
-          v.innerHTML = `<img src="${assetUrl(c.dataset.cg)}" alt="">`;
-          v.addEventListener('click', () => v.remove());
-          this.el.appendChild(v);
-        }),
-      );
+      this.bindCgView(body);
+    } else if (tab === 'special') {
+      // 감상만: 진행 플래그·이벤트 상태는 건드리지 않는다
+      const got = P.galleryOf(G.meta).special;
+      body.innerHTML = `<div class="gal-grid cg-grid">${P.SPECIAL_CGS.map(({ cg, title, sub }) => {
+        const open = got.includes(cg);
+        return `<button class="gal-card ${open ? '' : 'locked'}" data-cg="${open ? cg : ''}"><img src="${assetUrl(cg)}" alt=""><span><b>${open ? title : '???'}</b>${open ? sub : '숨겨진 사무실'}</span></button>`;
+      }).join('')}</div><div class="gal-note">특별 CG ${P.SPECIAL_CGS.filter((c) => got.includes(c.cg)).length}/${P.SPECIAL_CGS.length} — 3번째 밤부터, 사무실 어딘가에.</div>`;
+      this.bindCgView(body);
     } else if (tab === 'clues') {
       body.innerHTML = `<div class="gal-grid clue-grid">${P.CLUE_IDS.map((id) => {
         const info = G.data.clues[id] || {};
@@ -95,6 +94,20 @@ export class GalleryScene {
         ${P.VIP_RANKS.map((v, i) => `<div class="vip-row ${rank >= v.rank ? 'got' : ''}"><b>${v.rank}</b><span>${fmtNum(v.points)} pt</span><em>${VIP_REWARD[i]}</em><i>${rank >= v.rank ? '달성' : ''}</i></div>`).join('')}
         <div class="gal-note">포인트 = 내가 받은 양수 카드 값의 누적 합. 게임오버 후에도 유지된다. 클리어 ${G.meta.clears || 0}회 · 플레이 ${G.meta.runs || 0}회</div></div>`;
     }
+  }
+  /** CG 카드를 누르면 전체 화면으로 감상(탭하면 닫힘) */
+  bindCgView(body) {
+    body.querySelectorAll('[data-cg]').forEach((c) =>
+      c.addEventListener('click', () => {
+        if (!c.dataset.cg) return;
+        Audio.sfx('button');
+        const v = document.createElement('div');
+        v.className = 'cg-view';
+        v.innerHTML = `<img src="${assetUrl(c.dataset.cg)}" alt="">`;
+        v.addEventListener('click', () => v.remove());
+        this.el.appendChild(v);
+      }),
+    );
   }
   showMusic(body) {
     const ids = Object.keys(BGM_TRACKS);

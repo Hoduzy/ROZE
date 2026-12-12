@@ -317,7 +317,14 @@ export class VnStage {
     }
     await this.showRose(face || this.rose.face || 'rose_idle', true);
   }
-  async showCg(key) {
+  async showCg(key, instant = false) {
+    if (key && instant) {
+      // 화면이 가려진 동안(암전 등) 바로 바꾼다
+      this.cg.src = assetUrl(key);
+      this.cg.classList.remove('hidden');
+      this.cg.style.opacity = '1';
+      return;
+    }
     if (!key) {
       await tweens.to({ duration: 500, update: (e) => (this.cg.style.opacity = String(1 - e)) });
       this.cg.classList.add('hidden');
@@ -368,7 +375,7 @@ export class VnStage {
       if ('cat' in c) await this.showCat(c.cat);
       if ('cg' in c) {
         this.box.hide();
-        await this.showCg(c.cg);
+        await this.showCg(c.cg, !!c.instant);
       }
       if (this.cancelled) break;
       if (c.sfx) Audio.sfx(c.sfx);

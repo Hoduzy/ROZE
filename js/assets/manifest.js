@@ -10,7 +10,11 @@ export const GROUPS = {
   char: ROSE_FACES,
   cat: ['cat_idle', 'cat_talk'],
   bg: ['bg_room', 'table', 'bg_lounge', 'bg_office', 'bg_balcony', 'op_alley', 'op_entrance', 'key_art'],
-  cg: ['end_contract', 'end_contract_alt', 'end_freedom', 'end_stay', 'end_true', 'end_secret'],
+  cg: [
+    'end_contract', 'end_contract_alt', 'end_freedom', 'end_stay', 'end_true', 'end_secret',
+    // 사무실: 일반 소파(CG 1), 숨겨진 서랍, 특별 이벤트(CG 2), 직후(CG 3)
+    'office_sofa', 'special_office_drawer', 'special_office', 'special_office_after',
+  ],
   ui: ['card_back', 'chip', 'emblem', 'hands'],
   trick: [
     'trick_mirror', 'trick_hawkeye', 'trick_counting', 'trick_breath', 'trick_insurance',
