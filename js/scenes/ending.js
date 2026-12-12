@@ -25,7 +25,9 @@ export class EndingScene {
     this.alive = true;
     this.params = params;
     this.stage.setBg('bg_room', true);
+    // 엔딩 장면: bgm_ending(반복 없음). 크레딧용 주제가는 미리 받아 둔다(없으면 엔딩 곡을 이어서)
     Audio.playBgm('ending');
+    Audio.preloadBgm('theme_vocal');
     setTimeout(() => this.play(), 0);
   }
   exit() {
@@ -99,6 +101,10 @@ export class EndingScene {
 
   async credits(ending) {
     const G = this.G;
+    // 크레딧 롤: 주제가가 있으면 주제가, 없으면 엔딩 곡을 이어서(이미 끝났으면 처음부터)
+    if (await Audio.bgmAvailable('theme_vocal')) Audio.playBgm('theme_vocal', { fade: 1.2 });
+    else Audio.playBgm('ending');
+    if (!this.alive) return;
     const el = document.createElement('div');
     el.className = 'credits';
     const lines = G.data.story.credits || [];

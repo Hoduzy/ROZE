@@ -1,8 +1,7 @@
 {
  "opening": [
   {
-   "bg": "op_alley",
-   "bgm": "title"
+   "bg": "op_alley"
   },
   {
    "t": "비가 왔다. 사흘째 그치지 않는 비였다."
@@ -79,8 +78,7 @@
    "cat": false
   },
   {
-   "bg": "bg_room",
-   "bgm": "lounge"
+   "bg": "bg_room"
   },
   {
    "t": "VIP룸. 붉은 커튼, 녹색 펠트, 그리고 테이블 건너편의 한 사람."

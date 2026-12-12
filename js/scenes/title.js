@@ -63,15 +63,22 @@ export class TitleScene {
         b.style.transform = `translateX(${(1 - e) * 60}px)`;
       } });
     });
+    Audio.preloadBgm('title');
     if (Audio.isUnlocked()) {
       this.tap.classList.add('hidden');
-      Audio.playBgm('title');
+      this.startMusic();
     }
   }
   unlock() {
+    // iOS: 첫 탭(사용자 입력) 안에서 오디오를 열고 바로 타이틀 곡을 튼다
     Audio.unlock();
     this.tap.classList.add('hidden');
-    Audio.playBgm('title');
+    this.startMusic();
+  }
+  startMusic() {
+    // 타이틀에 머무는 동안은 반복. 새 게임 직전에 쓸 곡은 조금 뒤에 미리 받아 둔다
+    Audio.playBgm('title', { loop: true });
+    setTimeout(() => this.G.currentName === 'title' && Audio.preloadBgm('lounge', 'table'), 4000);
   }
   refresh() {
     const G = this.G;

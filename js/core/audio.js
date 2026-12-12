@@ -1,7 +1,7 @@
-// 오디오: 효과음은 파일 없이 WebAudio로 합성. BGM은 assets/audio/bgm_*.mp3가 있으면 재생하고,
-// 없으면 WebAudio로 만든 라운지 재즈풍 루프(워킹 베이스 + 일렉 피아노 코드)로 대체. 씬 전환 시 크로스페이드.
+// 오디오: 효과음은 파일 없이 WebAudio로 합성. BGM은 assets/audio/bgm_*.mp3를 WebAudio로 재생하고(빈틈 없는 반복),
+// 파일이 없을 때만 WebAudio로 만든 재즈풍 루프(워킹 베이스 + 일렉 피아노 코드)로 대체. 곡이 바뀌면 크로스페이드.
 // iOS 정책: 첫 사용자 입력(타이틀 첫 탭)에서 unlock()으로 컨텍스트를 연다.
-import { AUDIO } from '../assets/manifest.js';
+import { AUDIO, BGM_TRACKS } from '../assets/manifest.js';
 
 let ctx = null;
 let master = null;
@@ -47,9 +47,9 @@ export function unlock() {
     }
     if (ctx.state === 'suspended') ctx.resume();
     if (pendingBgm) {
-      const n = pendingBgm;
+      const [n, o] = pendingBgm;
       pendingBgm = null;
-      playBgm(n);
+      playBgm(n, o);
     }
   } catch (e) {
     ctx = null;
@@ -243,89 +243,283 @@ export function heartbeat(on, bpm = 84) {
 }
 
 // ───────── BGM ─────────
-const FILE = { table: 'bgm_table', lounge: 'bgm_lounge', ending: 'bgm_ending', title: 'bgm_lounge' };
-const buffers = {};
-const missing = new Set();
-let current = null; // { name, gain, stop() }
+// 곡 파일은 WebAudio(AudioBufferSourceNode)로 재생한다. HTML audio와 달리 반복 이음새에 공백이 없다.
+//  - 반복 곡(table/tension/lounge)은 곡 끝의 페이드아웃 앞, 곡 첫머리와 가장 닮은 지점을 반복 끝으로 쓰고
+//    그 지점에 80ms 크로스페이드를 버퍼에 직접 구워 넣는다(BGM_TRACKS.loop).
+//  - 반복 곡은 마지막 재생 위치를 기억해서, table ↔ tension 전환 뒤 돌아오면 이어서 재생한다.
+//  - 파일이 없으면 아래 합성 재즈 루프로 대체한다. 파일이 있으면 무조건 파일을 쓴다.
+//  - 첫 로딩을 늘리지 않도록 곡은 필요한 화면 직전에 preloadBgm()으로 압축 상태(ArrayBuffer)만 받아 두고,
+//    재생 직전에 디코딩한다. 디코딩된 버퍼는 메모리가 커서(3분 스테레오 ≈ 60MB) 최근 것 몇 개만 남긴다.
+const XFADE = 0.08;
+const DECODED_MAX = 3;
+const raw = new Map(); // file → Promise<ArrayBuffer|null>
+const decoded = new Map(); // file → AudioBuffer (삽입 순서 = 최근 사용 순)
+const decoding = new Map(); // file → Promise<AudioBuffer|null>
+const resumeAt = {}; // track id → 초
+let current = null; // { id, src, gain, filter, ... }
 let pendingBgm = null;
+let duckNode = null;
+let duckTimer = 0;
 
-async function loadBuffer(key) {
-  if (buffers[key]) return buffers[key];
-  if (missing.has(key)) return null;
-  const url = AUDIO[key];
-  if (!url) {
-    missing.add(key);
-    return null;
+function trackOf(id) {
+  return BGM_TRACKS[id] || null;
+}
+
+/** 압축 파일을 미리 받아 둔다(디코딩은 하지 않는다). 없는 파일은 null */
+function fetchRaw(file) {
+  if (!raw.has(file)) {
+    const url = Object.values(BGM_TRACKS).some((t) => t.file === file && t.present === false) ? null : AUDIO[file];
+    raw.set(
+      file,
+      url
+        ? fetch(url)
+            .then((r) => (r.ok ? r.arrayBuffer() : null))
+            .catch(() => null)
+        : Promise.resolve(null),
+    );
   }
-  try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(String(res.status));
-    const arr = await res.arrayBuffer();
-    const buf = await new Promise((resolve, reject) => {
-      const p = ctx.decodeAudioData(arr, resolve, reject);
-      if (p && p.then) p.then(resolve, reject);
-    });
-    buffers[key] = buf;
-    return buf;
-  } catch (e) {
-    missing.add(key);
-    return null;
+  return raw.get(file);
+}
+
+export function preloadBgm(...ids) {
+  for (const id of ids) {
+    const t = trackOf(id);
+    if (t) fetchRaw(t.file);
   }
 }
 
-export function playBgm(name) {
-  if (!ctx) {
-    pendingBgm = name;
+/** 곧 쓸 곡을 미리 디코딩까지 해 둔다(전환 순간의 지연 방지) */
+export function warmBgm(id) {
+  preloadBgm(id);
+  if (ctx) decodeTrack(id);
+}
+
+/** 그 곡 파일이 실제로 있는지 */
+export async function bgmAvailable(id) {
+  const t = trackOf(id);
+  if (!t) return false;
+  return !!(await fetchRaw(t.file));
+}
+
+async function decodeTrack(id) {
+  const t = trackOf(id);
+  if (!t || !ctx) return null;
+  if (decoded.has(t.file)) {
+    const b = decoded.get(t.file);
+    decoded.delete(t.file);
+    decoded.set(t.file, b);
+    return b;
+  }
+  if (decoding.has(t.file)) return decoding.get(t.file);
+  const p = (async () => {
+    const arr = await fetchRaw(t.file);
+    if (!arr) return null;
+    try {
+      // decodeAudioData는 ArrayBuffer를 넘겨받아 비우므로 복사본을 넘긴다(나중에 다시 디코딩할 수 있게)
+      const buf = await new Promise((resolve, reject) => {
+        const r = ctx.decodeAudioData(arr.slice(0), resolve, reject);
+        if (r && r.then) r.then(resolve, reject);
+      });
+      prepareLoop(buf, t);
+      decoded.set(t.file, buf);
+      // 오래된 것부터 버린다(지금 재생 중인 곡은 남긴다)
+      for (const k of decoded.keys()) {
+        if (decoded.size <= DECODED_MAX) break;
+        if (current && trackOf(current.id)?.file === k) continue;
+        decoded.delete(k);
+      }
+      return buf;
+    } catch (e) {
+      return null;
+    } finally {
+      decoding.delete(t.file);
+    }
+  })();
+  decoding.set(t.file, p);
+  return p;
+}
+
+/** 반복 구간 계산 + 반복 끝에 크로스페이드 굽기. buf.__loop = { start, end } (초) */
+function prepareLoop(buf, t) {
+  const sr = buf.sampleRate;
+  const ch0 = buf.getChannelData(0);
+  // 앞뒤 무음(인코더 여백 포함)
+  let first = 0;
+  let last = ch0.length - 1;
+  while (first < last && Math.abs(ch0[first]) < 1e-4) first++;
+  while (last > first && Math.abs(ch0[last]) < 1e-4) last--;
+  let start = first;
+  let end = last;
+  if (!t.loop && !t.loopable) {
+    // 반복하지 않는 곡(엔딩·주제가)은 그대로 둔다
+    buf.__loop = { start: first / sr, end: last / sr, first: first / sr };
     return;
   }
-  if (current && current.name === name) return;
+  if (t.loopEnd) {
+    start = first + Math.round((t.loopStart || 0) * sr);
+    end = Math.min(last, first + Math.round(t.loopEnd * sr));
+  }
+  const X = Math.min(Math.round(XFADE * sr), Math.floor((end - start) / 4));
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let j = 0; j < X; j++) {
+      const k = j / X;
+      const fadeOut = Math.cos((k * Math.PI) / 2);
+      const fadeIn = Math.sin((k * Math.PI) / 2);
+      d[end - X + j] = d[end - X + j] * fadeOut + d[start + j] * fadeIn;
+    }
+  }
+  // 반복할 때는 크로스페이드에 이미 섞여 들어간 첫머리 X만큼을 건너뛴다
+  buf.__loop = { start: (start + X) / sr, end: end / sr, first: first / sr };
+}
+
+function ensureDuck() {
+  if (!duckNode) {
+    duckNode = ctx.createGain();
+    duckNode.gain.value = 1;
+    duckNode.connect(bgmBus);
+  }
+  return duckNode;
+}
+
+/** 결과 연출 동안 BGM을 낮춘다(효과음이 잘 들리게). on=false면 원래대로 */
+export function duckBgm(on, level = 0.3) {
+  if (!ctx) return;
+  clearTimeout(duckTimer);
+  const g = ensureDuck().gain;
+  const t = ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(on ? level : 1, t + (on ? 0.25 : 0.8));
+}
+/** ms 동안만 낮췄다가 되돌린다 */
+export function duckBgmFor(ms, level = 0.3) {
+  duckBgm(true, level);
+  duckTimer = setTimeout(() => duckBgm(false), ms);
+}
+
+export function currentBgm() {
+  return current && !current.ended ? current.id : null;
+}
+
+function rampParam(param, value, sec) {
+  const t = ctx.currentTime;
+  param.cancelScheduledValues(t);
+  param.setValueAtTime(param.value, t);
+  param.linearRampToValueAtTime(value, t + Math.max(0.01, sec));
+}
+
+function lowpassFreq(lp) {
+  return lp ? 900 : 20000;
+}
+
+/**
+ * BGM 재생. 같은 곡이 이미 나오고 있으면 끊지 않고 볼륨·필터만 바꾼다.
+ * opts: { volume=1, lowpass=false, fade=0.8(초), loop(기본: 곡 설정), onEnd, restart }
+ */
+export function playBgm(id, opts = {}) {
+  const t = trackOf(id) ? id : 'lounge';
+  if (!ctx) {
+    pendingBgm = [t, opts];
+    preloadBgm(t);
+    return;
+  }
+  const volume = opts.volume ?? 1;
+  const fade = opts.fade ?? 0.8;
+  if (current && current.id === t && !current.ended && !opts.restart) {
+    rampParam(current.gain.gain, volume, fade);
+    rampParam(current.filter.frequency, lowpassFreq(opts.lowpass), fade);
+    current.volume = volume;
+    current.onEnd = opts.onEnd || null;
+    return;
+  }
+  const prev = current;
+  const ch = { id: t, volume, onEnd: opts.onEnd || null, ended: false, stop: () => {} };
+  ch.filter = ctx.createBiquadFilter();
+  ch.filter.type = 'lowpass';
+  ch.filter.Q.value = 0.5;
+  ch.filter.frequency.value = lowpassFreq(opts.lowpass);
+  ch.gain = ctx.createGain();
+  ch.gain.gain.value = 0;
+  ch.filter.connect(ch.gain);
+  ch.gain.connect(ensureDuck());
+  current = ch;
+  if (prev) fadeOutChannel(prev, fade);
   const token = {};
   playBgm.token = token;
-  const prev = current;
-  const gain = ctx.createGain();
-  gain.gain.value = 0.0001;
-  gain.connect(bgmBus);
-  const ch = { name, gain, stop: () => {} };
-  current = ch;
-  if (prev) fadeOut(prev);
   (async () => {
-    const buf = await loadBuffer(FILE[name] || 'bgm_lounge');
-    if (playBgm.token !== token) return;
+    const buf = await decodeTrack(t);
+    if (playBgm.token !== token || current !== ch) return;
+    const track = trackOf(t);
+    const loop = opts.loop ?? track.loop;
     if (buf) {
       const src = ctx.createBufferSource();
       src.buffer = buf;
-      src.loop = true;
-      src.connect(gain);
-      src.start();
-      ch.stop = () => {
+      const L = buf.__loop;
+      let offset = L.first;
+      if (loop) {
+        src.loop = true;
+        src.loopStart = L.start;
+        src.loopEnd = L.end;
+        if (track.resume && resumeAt[t] != null) offset = resumeAt[t];
+      }
+      src.connect(ch.filter);
+      src.start(ctx.currentTime, offset);
+      ch.src = src;
+      ch.startedAt = ctx.currentTime;
+      ch.offset = offset;
+      ch.loop = loop ? L : null;
+      src.onended = () => {
+        if (ch.stopped) return;
+        ch.ended = true;
+        ch.onEnd?.();
+      };
+      ch.stop = (when) => {
+        ch.stopped = true;
         try {
-          src.stop(ctx.currentTime + 1.3);
+          src.stop(when);
         } catch (e) {
           /* 이미 멈춤 */
         }
       };
     } else {
-      ch.stop = startSynth(name, gain);
+      // 파일이 없을 때만 합성 음악
+      const stopSynth = startSynth(t, ch.filter);
+      ch.stop = (when) => {
+        ch.stopped = true;
+        setTimeout(stopSynth, Math.max(0, (when - ctx.currentTime) * 1000));
+      };
     }
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.2);
+    rampParam(ch.gain.gain, volume, fade);
   })();
 }
 
-function fadeOut(ch) {
-  const t = ctx.currentTime;
-  ch.gain.gain.cancelScheduledValues(t);
-  ch.gain.gain.setValueAtTime(Math.max(0.0001, ch.gain.gain.value), t);
-  ch.gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-  setTimeout(() => {
-    ch.stop();
-    ch.gain.disconnect();
-  }, 1400);
+/** 반복 곡의 지금 재생 위치(초) */
+function positionOf(ch) {
+  if (!ch.src || ch.startedAt == null) return null;
+  let pos = ch.offset + (ctx.currentTime - ch.startedAt);
+  if (ch.loop && pos > ch.loop.end) pos = ch.loop.start + ((pos - ch.loop.start) % (ch.loop.end - ch.loop.start));
+  return pos;
 }
 
-export function stopBgm() {
+function fadeOutChannel(ch, fade = 0.8) {
+  const track = trackOf(ch.id);
+  if (track?.resume && ch.loop) resumeAt[ch.id] = positionOf(ch) ?? resumeAt[ch.id];
+  rampParam(ch.gain.gain, 0, fade);
+  ch.stop(ctx.currentTime + fade + 0.05);
+  setTimeout(() => {
+    try {
+      ch.gain.disconnect();
+    } catch (e) {
+      /* 무시 */
+    }
+  }, (fade + 0.3) * 1000);
+}
+
+export function stopBgm(fade = 0.8) {
+  pendingBgm = null;
   if (!ctx || !current) return;
-  fadeOut(current);
+  fadeOutChannel(current, fade);
   current = null;
 }
 
@@ -346,6 +540,8 @@ const SONGS = {
   table: { bpm: 92, drums: true, prog: [[45, 'm7'], [50, 'dom7'], [43, 'maj7'], [48, 'maj7'], [42, 'm7b5'], [47, 'dom7'], [40, 'm6'], [40, 'm6']] },
   // 엔딩: 느리고 성긴 피아노  Fmaj7 Em7 Dm7 Cmaj7 (72bpm)
   ending: { bpm: 72, drums: false, prog: [[41, 'maj7'], [40, 'm7'], [38, 'm7'], [48, 'maj7'], [41, 'maj7'], [40, 'm7'], [43, 'dom7'], [48, 'maj7']] },
+  // 긴장: 테이블 진행을 더 빠르게
+  tension: { bpm: 108, drums: true, prog: [[45, 'm7'], [45, 'm7'], [42, 'm7b5'], [47, 'dom7'], [45, 'm7'], [50, 'dom7'], [40, 'm6'], [47, 'dom7']] },
   // 타이틀: 라운지 진행, 드럼 없이
   title: { bpm: 80, drums: false, prog: [[50, 'm7'], [43, 'dom7'], [48, 'maj7'], [45, 'dom7']] },
 };

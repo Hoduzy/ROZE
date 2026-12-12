@@ -189,7 +189,10 @@ export class TableScene {
       on('swipe', ({ dir }) => this.camera.set(dir === 'up' ? 'down' : 'up')),
     ];
     this.G.debugTable = this;
-    Audio.playBgm('table');
+    this.musicTense = null;
+    Audio.preloadBgm('table', 'tension', 'lounge');
+    Audio.warmBgm('tension');
+    if (this.G.run?.night === 4) Audio.preloadBgm('ending');
     this.startMatch(params);
   }
   exit() {
@@ -198,6 +201,7 @@ export class TableScene {
     this.resolveAction?.({ type: 'abort' });
     FX.setEdgePulse(0);
     Audio.heartbeat(false);
+    Audio.duckBgm(false);
     tweens.timeScale = 1;
     this.G.debugTable = null;
     this.tutorial?.destroy();
@@ -257,6 +261,7 @@ export class TableScene {
     this.actionBar.innerHTML = '';
     this.rose.setFace('rose_idle', true);
     this.refreshAll(false);
+    this.updateMusic();
     this.camera.set('up', true);
     this.flow().catch((e) => {
       if (e !== ABORT) console.error(e);
@@ -308,6 +313,27 @@ export class TableScene {
     const danger = slack >= 0 && slack <= 4 && !m.over;
     FX.setEdgePulse(danger ? (slack <= 2 ? 110 : 84) : 0, slack <= 2 ? 0.9 : 0.6);
     Audio.heartbeat(danger, slack <= 2 ? 110 : 84);
+    this.updateMusic();
+  }
+
+  /**
+   * 테이블 음악: 평소 bgm_table, 하이라이트면 bgm_tension.
+   * 하이라이트 = 4밤 마지막 매치 전체 / 내 합계 ≥ 내 라인 −4 / 로제 합계 ≥ 로제 라인 −2.
+   * 들어갈 때 1초, 풀리면 1.5초 크로스페이드. 매치가 끝난 뒤(결과 연출)에는 바꾸지 않는다.
+   */
+  updateMusic() {
+    const m = this.match;
+    if (!m) return;
+    if (m.over && this.musicTense != null) return;
+    const lines = m.lines();
+    const pSlack = lines.player - m.totals.player;
+    const rSlack = lines.rose - m.totals.rose;
+    const tense = P.isFinalMatch(this.G.run) || (pSlack >= 0 && pSlack <= 4) || (rSlack >= 0 && rSlack <= 2);
+    if (tense === this.musicTense) return;
+    const first = this.musicTense == null;
+    this.musicTense = tense;
+    if (tense) Audio.playBgm('tension', { fade: first ? 0.8 : 1 });
+    else Audio.playBgm('table', { fade: first ? 0.8 : 1.5 });
   }
 
   /** 대사(말풍선). 대사와 표정은 카드와 무관한 셔플 백에서 뽑는다 */
@@ -936,6 +962,7 @@ export class TableScene {
 
   async animBlackjack(e) {
     const G = this.G;
+    Audio.duckBgmFor(2400);
     Audio.sfx('blackjack');
     FX.flash('rgba(240,207,106,.85)', 520);
     const x = e.who === 'player' ? 1820 : 1700;
@@ -1302,6 +1329,8 @@ export class TableScene {
     this.setPrompt('');
     this.actionBar.innerHTML = '';
     this.camera.set('up');
+    // 결과 연출 동안 BGM을 30%로 낮춰 효과음이 잘 들리게
+    Audio.duckBgm(true, 0.3);
     await this.w(400);
     const outcome = m.result;
     if (outcome === 'win' && m.overkill) {
@@ -1325,6 +1354,7 @@ export class TableScene {
     const res = P.applyMatchResult(run, G.meta, { outcome, overkill: m.overkill, vipGain: m.stats.vipGain });
     G.saveMeta();
     await this.resultScreen(outcome, m, res);
+    Audio.duckBgm(false);
     if (res.rankUp) await this.rankUp(vipBefore, res.rankUp, res);
     this.guard();
     // 다음으로

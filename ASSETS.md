@@ -62,10 +62,23 @@
 
 ## 5. 사운드
 
-| 파일 | 쓰이는 곳 | 없을 때 |
-|---|---|---|
-| `assets/audio/bgm_table.mp3` | 테이블 | WebAudio로 만든 재즈풍 루프 |
-| `assets/audio/bgm_lounge.mp3` | 라운지, 타이틀 | 〃 |
-| `assets/audio/bgm_ending.mp3` | 엔딩·크레딧 | 〃 |
+| 파일 | 곡 이름(갤러리) | 쓰이는 곳 | 재생 | 길이 · 용량 |
+|---|---|---|---|---|
+| `bgm_title.mp3` | 메인 테마 | 타이틀(머무는 동안 반복) | 한 번 / 타이틀에서만 반복 | 3:14 · 4.4MB |
+| `bgm_table.mp3` | 라비앙로즈의 테이블 | 테이블 평소 | 끊김 없는 반복 (0 → 153.282초) | 2:41 · 3.7MB |
+| `bgm_tension.mp3` | 올인 | 테이블 하이라이트 | 끊김 없는 반복 (0 → 155.213초) | 2:43 · 3.7MB |
+| `bgm_lounge.mp3` | VIP 라운지 | 오프닝(60%), 라운지·사무실, 발코니(50% + 로우패스) | 끊김 없는 반복 (0 → 149.997초) | 2:54 · 4.0MB |
+| `bgm_ending.mp3` | 장미빛 새벽 | 엔딩 장면, (주제가가 없으면) 크레딧 | 한 번 | 2:58 · 4.1MB |
+| `bgm_theme_vocal.mp3` | 주제가 | 크레딧 롤 | 한 번 | **아직 없음** |
 
-효과음(카드, 셔플, 칩, 버스트, 블랙잭, 심장 박동 등)은 전부 WebAudio로 합성하므로 파일이 필요 없다. BGM은 루프 재생되며 씬이 바뀔 때 크로스페이드된다.
+모든 파일은 `assets/audio/` 에 둔다. 파일이 없는 곡은 WebAudio 합성 재즈 루프로 대체된다(파일이 있으면 항상 파일 우선).
+
+- **가공 기준**: 앞뒤 무음(-55dB 이하) 제거 → 2패스 loudnorm으로 **-16 LUFS** (트루피크 -1.5dB) → 48kHz **192kbps CBR mp3**, 메타데이터 제거. 원본·wav는 저장소에 올리지 않는다(`.gitignore`).
+  ```
+  ffmpeg -i in.mp3 -af "silenceremove=start_periods=1:start_threshold=-55dB,areverse,silenceremove=start_periods=1:start_threshold=-55dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=..:measured_TP=..:measured_LRA=..:measured_thresh=..:offset=..:linear=true" -ar 48000 tmp.wav
+  ffmpeg -i tmp.wav -map_metadata -1 -c:a libmp3lame -b:a 192k out.mp3
+  ```
+- **반복 지점**: 반복 곡들은 끝에 페이드아웃이 있어서, 페이드 직전에 곡 첫머리와 가장 비슷한 지점을 반복 끝(`loopEnd`, 초)으로 골랐다. 값은 `js/assets/manifest.js` 의 `BGM_TRACKS`. 재생할 때 반복 끝 80ms에 곡 첫머리를 등전력 크로스페이드로 미리 섞어 두므로 이음새가 들리지 않는다. 곡을 바꾸면 `loopEnd` 를 다시 잡아야 한다(없으면 곡 전체를 반복).
+- **주제가 추가**: `bgm_theme_vocal.mp3` 를 넣고 `BGM_TRACKS.theme_vocal` 의 `present: false` 를 지우면 크레딧과 갤러리에서 바로 쓰인다.
+
+효과음(카드, 셔플, 칩, 버스트, 블랙잭, 심장 박동 등)은 전부 WebAudio로 합성하므로 파일이 필요 없다.

@@ -45,9 +45,29 @@ for (const [group, keys] of Object.entries(GROUPS)) {
 }
 
 export const AUDIO = {
+  bgm_title: 'assets/audio/bgm_title.mp3',
   bgm_table: 'assets/audio/bgm_table.mp3',
+  bgm_tension: 'assets/audio/bgm_tension.mp3',
   bgm_lounge: 'assets/audio/bgm_lounge.mp3',
   bgm_ending: 'assets/audio/bgm_ending.mp3',
+  bgm_theme_vocal: 'assets/audio/bgm_theme_vocal.mp3',
+};
+
+/**
+ * BGM 곡 목록. id는 코드·스토리에서 부르는 이름.
+ *  loop: 반복 여부. loopStart/loopEnd(초): 반복 구간(곡 끝 페이드아웃 앞, 첫머리와 가장 닮은 지점. tools/에서 측정).
+ *  resume: 다른 곡으로 갔다 돌아오면 이어서 재생.
+ *  loopable: 평소엔 한 번만 재생하지만 화면에 따라 반복할 수 있음(타이틀).
+ */
+export const BGM_TRACKS = {
+  title: { file: 'bgm_title', name: '메인 테마', loop: false, loopable: true },
+  table: { file: 'bgm_table', name: '라비앙로즈의 테이블', loop: true, resume: true, loopStart: 0, loopEnd: 153.282 },
+  tension: { file: 'bgm_tension', name: '올인', loop: true, resume: true, loopStart: 0, loopEnd: 155.2129 },
+  lounge: { file: 'bgm_lounge', name: 'VIP 라운지', loop: true, resume: true, loopStart: 0, loopEnd: 149.9967 },
+  ending: { file: 'bgm_ending', name: '장미빛 새벽', loop: false },
+  // 주제가 파일은 아직 없다. assets/audio/bgm_theme_vocal.mp3를 넣고 present를 지우면(또는 true) 크레딧·갤러리에서 바로 쓰인다.
+  // (없는 파일을 매번 요청하면 콘솔에 404가 찍히므로 표시해 둔다)
+  theme_vocal: { file: 'bgm_theme_vocal', name: '주제가', loop: false, present: false },
 };
 
 /** 트릭 id → 이미지 키 */

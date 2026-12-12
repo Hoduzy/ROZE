@@ -54,6 +54,7 @@ export class OfficeScene {
     this.place.textContent = G.data.story.office?.enter || '';
     this.refresh();
     Audio.playBgm('lounge');
+    Audio.preloadBgm('table');
   }
   exit() {
     this.alive = false;

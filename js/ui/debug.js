@@ -11,6 +11,7 @@ import { MANIFEST } from '../assets/manifest.js';
 
 export function initDebug(G) {
   window.__HE = G;
+  import('../core/audio.js').then((A) => (G.audio = A));
   const root = document.createElement('div');
   root.className = 'dbg';
   root.innerHTML = `

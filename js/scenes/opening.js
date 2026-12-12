@@ -26,7 +26,9 @@ export class OpeningScene {
     const G = this.G;
     const script = G.data.story[params.script];
     this.stage.setBg(params.bg || 'bg_room', true);
-    Audio.playBgm(params.script === 'opening' ? 'title' : 'lounge');
+    // 오프닝·밤 시작/끝 이야기: 라운지 곡을 작게
+    Audio.playBgm('lounge', { volume: 0.6 });
+    Audio.preloadBgm('table');
     // 진입 전환이 끝난 뒤 시작
     setTimeout(() => this.play(script, params), 0);
   }

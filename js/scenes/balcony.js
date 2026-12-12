@@ -30,7 +30,8 @@ export class BalconyScene {
     cat.src = assetUrl('cat_idle');
     const m = this.el.querySelector('.balcony-markers');
     m.innerHTML = `<small>남은 마커</small>${G.run.markers > 0 ? Array.from({ length: G.run.markers }, () => '<i class="marker-icon"></i>').join('') : '<span class="none">없음</span>'}`;
-    Audio.playBgm('lounge');
+    // 발코니: 라운지 곡을 작게, 유리 너머처럼 먹먹하게
+    Audio.playBgm('lounge', { volume: 0.5, lowpass: true });
     setTimeout(() => this.play(), 400);
   }
   async play() {

@@ -66,6 +66,7 @@ export class LoungeScene {
     this.buildHotspots();
     this.place.textContent = this.nightCleared ? G.data.story.lounge?.enter_cleared || '' : G.data.story.lounge?.enter || '';
     Audio.playBgm('lounge');
+    Audio.preloadBgm('table', 'tension');
     this.offs = [on('key', ({ key }) => key === 'Escape' && this.closePanels())];
     if (params.keyGained) setTimeout(() => this.alive && this.announceKey(), 500);
   }

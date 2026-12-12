@@ -2,3 +2,19 @@ node_modules/
 .DS_Store
 *.log
 *.zip
+# 오디오 작업 파일(원본·무손실·백업·임시)은 올리지 않는다
+*.wav
+*.aif
+*.aiff
+*.flac
+*.bak
+*.orig
+*.tmp
+*.temp
+*~
+*_original.*
+*_orig.*
+*.original.mp3
+assets/audio/originals/
+assets/audio/raw/
+tmp/
