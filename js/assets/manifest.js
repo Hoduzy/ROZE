@@ -10,7 +10,7 @@ export const GROUPS = {
   char: ROSE_FACES,
   cat: ['cat_idle', 'cat_talk'],
   bg: ['bg_room', 'table', 'bg_lounge', 'bg_office', 'bg_balcony', 'op_alley', 'op_entrance', 'key_art'],
-  cg: ['end_contract', 'end_freedom', 'end_stay', 'end_true', 'end_secret'],
+  cg: ['end_contract', 'end_contract_alt', 'end_freedom', 'end_stay', 'end_true', 'end_secret'],
   ui: ['card_back', 'chip', 'emblem', 'hands'],
   trick: [
     'trick_mirror', 'trick_hawkeye', 'trick_counting', 'trick_breath', 'trick_insurance',

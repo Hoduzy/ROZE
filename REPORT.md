@@ -99,25 +99,18 @@ python3 -m http.server 8000
 - **사운드**: 효과음은 파일 없이 합성, BGM은 mp3 우선 + 합성 대체.
 - **씬 전환 정리**: 씬을 떠나면 진행 중인 대화 스크립트와 화면 파티클을 정리한다(이전 씬의 연출이 다음 씬에 남지 않게).
 
-## 6. 아직 플레이스홀더인 에셋과 넣는 방법
+## 6. 에셋 상태
 
-**현재 이미지 52장 전부가 플레이스홀더**이고, BGM mp3 3개도 없다(합성 음악으로 대체 중). 전체 목록과 규격은 `ASSETS.md`.
+**이미지 53장이 모두 실제 그림으로 들어가 있다(플레이스홀더 0).** 지시서 표의 52장 + BAD 엔딩 추가 컷 `end_contract_alt` 1장. 목록·규격·쓰이는 곳은 `ASSETS.md`.
 
-- `assets/img/char/` : rose_greet, rose_idle, rose_tease, rose_think, rose_decide, rose_gift, rose_impressed, rose_warning, rose_cheat, rose_houserule, rose_blackjack, rose_win, rose_lose, rose_clue, rose_true
-- `assets/img/cat/` : cat_idle, cat_talk
-- `assets/img/bg/` : bg_room, table, bg_lounge, bg_office, bg_balcony, op_alley, op_entrance, key_art
-- `assets/img/cg/` : end_contract, end_freedom, end_stay, end_true, end_secret
-- `assets/img/ui/` : card_back, chip, emblem, hands
-- `assets/img/trick/` : trick_mirror, trick_hawkeye, trick_counting, trick_breath, trick_insurance, trick_ace, trick_reshuffle, trick_tear, trick_champagne, trick_swap
-- `assets/img/clue/` : clue_ledger, clue_drink_note, clue_old_chip, clue_photo, clue_receipt, clue_contract_draft, clue_letter, clue_ring
-- `assets/audio/` : bgm_table.mp3, bgm_lounge.mp3, bgm_ending.mp3
-
-**넣는 방법**: 위 경로에 같은 이름의 `.png`(사운드는 `.mp3`)를 넣고 새로고침하면 끝. 코드 수정은 필요 없다.
-넣은 뒤 `?debug=1` → DEBUG → "이미지 상태"에서 `실제 이미지 n/52` 로 반영 여부를 확인할 수 있다(브라우저 콘솔에도 남은 플레이스홀더 목록이 찍힌다).
+- 실제 그림에 맞춰 조정한 값: `TABLE_LINE 800`, `TABLE_RAIL_RATIO 0.742`(레일 윗선이 table.png 높이의 74%), `ROSE_SIZE 840`, `ROSE_SINK 46`, 펠트 이음색 `#6c2d3d`, 손 그림은 카드·버튼 뒤 화면 아래쪽.
+- 라운지·사무실 클릭 영역과 밤별 고양이 위치는 실제 배경에 맞춰 `data/hotspots.json` 에서 다시 잡았다.
+- 타이틀 메뉴는 키 아트의 로제 얼굴을 가리지 않도록 왼쪽으로 옮겼다.
+- **아직 없는 것**: BGM mp3 3개(`assets/audio/bgm_table.mp3`, `bgm_lounge.mp3`, `bgm_ending.mp3`). 없으면 합성 재즈 루프로 대체된다. 같은 이름으로 넣으면 바로 반영된다.
 
 ## 7. 알려진 문제와 다음에 하면 좋을 개선점
 
-- **404 네트워크 로그**: 이미지·mp3가 없는 동안 브라우저 개발자 도구 Network/Console에 `Failed to load resource: 404` 가 보인다. JS 에러가 아니라 "파일이 있나" 확인하는 과정이라 게임에는 영향이 없다. 에셋을 모두 넣으면 사라진다.
+- **404 네트워크 로그**: BGM mp3가 없는 동안 브라우저 개발자 도구 Network/Console에 `Failed to load resource: 404` 가 3번 보인다. JS 에러가 아니라 "파일이 있나" 확인하는 과정이라 게임에는 영향이 없다. mp3를 넣으면 사라진다.
 - **랜덤 봇 1밤 무승부율 11.5%**: 4절 참고. 사람 플레이에서는 문제 될 수준이 아니라고 판단했다.
 - **매치 도중 이어하기 없음**: 매치 도중 종료하면 그 매치는 처음부터 다시 한다(의도한 설계).
 - **엔딩 도중 타이틀로 나가면** 엔딩 기록이 남지 않고, 이어하기는 마지막 저장 지점(보통 4밤 마지막 매치 직전)에서 다시 시작한다.

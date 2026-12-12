@@ -3,7 +3,7 @@ import { tweens, Ease, wait, lerp } from '../core/tween.js';
 import { on } from '../core/input.js';
 import { createRng } from '../core/rng.js';
 import * as Audio from '../core/audio.js';
-import { assetUrl } from '../assets/loader.js';
+import { assetUrl, isPlaceholder } from '../assets/loader.js';
 import { TRICK_IMAGE } from '../assets/manifest.js';
 import { Match } from '../logic/match.js';
 import { roseWantsSwap, roseChooseAssignment } from '../logic/roseAI.js';
@@ -71,6 +71,11 @@ export class TableScene {
     this.guideBase.className = 'dbg-guide base';
     this.world.append(this.guideRail, this.guideBase);
 
+    // 플레이어의 두 손: 테이블 위, 카드·버튼보다 아래
+    this.hands = document.createElement('img');
+    this.hands.className = 'tbl-hands';
+    this.world.appendChild(this.hands);
+
     this.piles = document.createElement('div');
     this.piles.className = 'tbl-piles';
     this.piles.innerHTML = `
@@ -83,10 +88,6 @@ export class TableScene {
     this.cardsLayer = document.createElement('div');
     this.cardsLayer.className = 'tbl-cards';
     this.world.appendChild(this.cardsLayer);
-
-    this.hands = document.createElement('img');
-    this.hands.className = 'tbl-hands';
-    this.world.appendChild(this.hands);
 
     this.actionBar = document.createElement('div');
     this.actionBar.className = 'tbl-actions';
@@ -154,9 +155,15 @@ export class TableScene {
   layout() {
     const tl = LAYOUT.TABLE_LINE;
     const tableH = 1920 * (1024 / 1536);
-    this.tableImg.style.top = tl - tableH * LAYOUT.TABLE_RAIL_RATIO + 'px';
+    const realTable = !isPlaceholder('table');
+    const ratio = realTable ? LAYOUT.TABLE_RAIL_RATIO : LAYOUT.TABLE_RAIL_RATIO_PLACEHOLDER;
+    const imgTop = tl - tableH * ratio;
+    this.tableImg.style.top = imgTop + 'px';
     this.tableImg.style.height = tableH + 'px';
-    this.felt.style.top = tl + 'px';
+    // 실제 그림은 레일 + 펠트 윗부분만 있으므로, 그림 아래 끝부터 같은 색 펠트를 이어 붙인다
+    this.el.classList.toggle('real-table', realTable);
+    this.felt.style.top = (realTable ? imgTop + tableH * 0.9 : tl) + 'px';
+    if (realTable) this.felt.style.setProperty('--felt-real', LAYOUT.FELT_COLOR);
     this.rose.layout({ size: LAYOUT.ROSE_SIZE, bottom: tl + LAYOUT.ROSE_SINK, centerX: LAYOUT.ROSE_X });
     const sy = this.slotY;
     this.piles.querySelector('.pile-shoe').style.top = sy - CARD_H / 2 + 'px';

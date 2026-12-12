@@ -6,15 +6,17 @@
 
 ## 1. 파일 목록과 규격
 
+**현재 상태: 53장 모두 실제 그림이 들어가 있다(플레이스홀더 0).** 실제 그림은 팔레트(인덱스 컬러) PNG + 투명도라 용량이 작다.
+
 | 폴더 | 파일 (.png) | 규격 |
 |---|---|---|
-| `char` | rose_greet, rose_idle, rose_tease, rose_think, rose_decide, rose_gift, rose_impressed, rose_warning, rose_cheat, rose_houserule, rose_blackjack, rose_win, rose_lose, rose_clue, rose_true | 1024×1024, 투명 배경, 허리에서 이미지 아래 끝으로 일직선 잘림 |
-| `cat` | cat_idle, cat_talk | 1024×1024 투명 |
-| `bg` | bg_room, table, bg_lounge, bg_office, bg_balcony, op_alley, op_entrance, key_art | 1536×1024. `table.png`는 아래 45%만 테이블이고 위는 투명. 테이블 윗선(레일)이 일직선 |
-| `cg` | end_contract, end_freedom, end_stay, end_true, end_secret | 1536×1024 |
-| `ui` | card_back (1024×1536), chip (1024²), emblem (1024²), hands (1536×1024 투명) | |
-| `trick` | trick_mirror, trick_hawkeye, trick_counting, trick_breath, trick_insurance, trick_ace, trick_reshuffle, trick_tear, trick_champagne, trick_swap | 1024×1024 투명 |
-| `clue` | clue_ledger, clue_drink_note, clue_old_chip, clue_photo, clue_receipt, clue_contract_draft, clue_letter, clue_ring | 1024×1024 투명 |
+| `char` | rose_greet, rose_idle, rose_tease, rose_think, rose_decide, rose_gift, rose_impressed, rose_warning, rose_cheat, rose_houserule, rose_blackjack, rose_win, rose_lose, rose_clue, rose_true | 지시서 1024×1024 / **실제 1254×1254**, 투명 배경, 허리에서 이미지 아래 끝으로 일직선 잘림 |
+| `cat` | cat_idle, cat_talk | 1254×1254 투명 |
+| `bg` | bg_room, table, bg_lounge, bg_office, bg_balcony, op_alley, op_entrance, key_art | 1536×1024. `table.png`는 위가 투명하고 아래에 레일 + 펠트. 실제 그림은 레일 윗선이 높이의 74%(760px) 지점 |
+| `cg` | end_contract, **end_contract_alt**, end_freedom, end_stay, end_true, end_secret | 1536×1024. `end_contract_alt`는 지시서 표에 없던 추가 컷 |
+| `ui` | card_back (1024×1536), chip (1254²), emblem (1254²), hands (1536×1024 투명) | |
+| `trick` | trick_mirror, trick_hawkeye, trick_counting, trick_breath, trick_insurance, trick_ace, trick_reshuffle, trick_tear, trick_champagne, trick_swap | 1254×1254 투명 |
+| `clue` | clue_ledger, clue_drink_note, clue_old_chip, clue_photo, clue_receipt, clue_contract_draft, clue_letter, clue_ring | 1254×1254 투명 |
 
 카드 앞면(숫자·문양·조커)은 이미지 없이 코드로 그린다.
 
@@ -31,7 +33,8 @@
 | `bg_balcony` | 발코니(마커 회복 이벤트) |
 | `op_alley` / `op_entrance` | 오프닝 — 비 오는 골목 / 카지노 입구 |
 | `key_art` | 타이틀 배경, 갤러리·설정 배경 |
-| `end_contract` | BAD 엔딩 |
+| `end_contract` | BAD 엔딩(계약서 서명 장면) |
+| `end_contract_alt` | BAD 엔딩 마지막 컷(`end_contract` 다음, "그 손끝이…" 대사부터), 갤러리 "BAD END #2" |
 | `end_freedom` | NORMAL 엔딩, GOOD 엔딩에서 "떠난다"를 고른 경우 |
 | `end_stay` | GOOD 엔딩("남는다") |
 | `end_true` | TRUE 엔딩 |
@@ -45,7 +48,7 @@
 
 ## 3. 지금 어떤 이미지가 플레이스홀더인지 확인하는 법
 
-- **디버그 패널**: `?debug=1` 로 접속 → 오른쪽 위 `DEBUG` → **"이미지 상태"** 칸에 `실제 이미지 n/52 · 플레이스홀더 m`과 플레이스홀더 키 목록이 나온다.
+- **디버그 패널**: `?debug=1` 로 접속 → 오른쪽 위 `DEBUG` → **"이미지 상태"** 칸에 `실제 이미지 n/53 · 플레이스홀더 m`과 플레이스홀더 키 목록이 나온다.
 - **브라우저 콘솔**: 시작할 때 `[HOUSE EDGE] 플레이스홀더로 그린 이미지 m개 ...` 와 키 목록이 `console.info`로 한 번 찍힌다(전부 실제 이미지면 찍히지 않는다).
 - 이미지가 없는 동안 브라우저 개발자 도구의 Network 탭에 `404` 가 보이는 것은 정상이다(없는 파일을 확인하는 과정).
 
@@ -54,6 +57,7 @@
 1. **테이블 선 / 로제 위치**: `?debug=1` → "테이블 선 · 캐릭터 기준선"에서 `기준선 표시`를 켜고 슬라이더로 맞춘다.
    - `TABLE_LINE` 레일 높이(월드 y), `ROSE_SINK` 로제 아래 끝이 레일보다 얼마나 아래에 있을지(테이블이 허리를 가리도록 +), `ROSE_SIZE` 로제 크기, `ROSE_X` 가로 중심.
    - 맞춘 값은 이 브라우저에만 저장된다. 아래 텍스트 칸에 나오는 값을 `js/ui/layout.js` 의 `LAYOUT` 에 옮겨 적으면 모두에게 반영된다.
+   - **현재 값(실제 그림 기준)**: `TABLE_LINE 800`, `TABLE_RAIL_RATIO 0.742`, `ROSE_SINK 46`, `ROSE_SIZE 840`, `ROSE_X 960`. 그림 아래 끝부터는 같은 색 펠트(`FELT_COLOR #6c2d3d`)를 이어 붙인다. `hands.png`는 화면 아래쪽(월드 y 1060부터 높이 560)에 카드·버튼보다 뒤에 그린다.
 2. **클릭 영역(라운지·사무실·고양이)**: "클릭 영역"에서 `영역 표시 + 드래그 편집`을 켜면 영역이 보인다. 영역을 드래그해 옮기고 오른쪽 아래 모서리 손잡이로 크기를 바꾼 뒤 `JSON 복사` → `data/hotspots.json` 에 붙여 넣는다. 좌표는 배경 이미지 기준 퍼센트(x, y, w, h)라 해상도와 무관하다.
 
 ## 5. 사운드

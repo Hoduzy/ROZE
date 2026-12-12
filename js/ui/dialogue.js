@@ -261,10 +261,18 @@ export class VnStage {
       this.cg.classList.add('hidden');
       return;
     }
+    // 이미 CG가 떠 있으면 이전 그림을 아래에 남겨 두고 새 그림을 겹쳐 띄운다(크로스페이드)
+    let prev = null;
+    if (!this.cg.classList.contains('hidden') && this.cg.style.opacity !== '0') {
+      prev = this.cg.cloneNode();
+      prev.style.opacity = '1';
+      this.cg.before(prev);
+    }
     this.cg.src = assetUrl(key);
     this.cg.classList.remove('hidden');
     this.cg.style.opacity = '0';
-    await tweens.to({ duration: 1400, ease: Ease.easeInOutCubic, update: (e) => (this.cg.style.opacity = String(e)) });
+    await tweens.to({ duration: prev ? 1100 : 1400, ease: Ease.easeInOutCubic, update: (e) => (this.cg.style.opacity = String(e)) });
+    prev?.remove();
   }
   /**
    * 스크립트 실행. 명령:

@@ -45,11 +45,12 @@ export class GalleryScene {
     this.el.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     const body = this.el.querySelector('.gal-body');
     if (tab === 'cg') {
-      body.innerHTML = `<div class="gal-grid cg-grid">${Object.entries(P.ENDING_CG)
-        .map(([end, cg]) => {
+      body.innerHTML = `<div class="gal-grid cg-grid">${P.GALLERY_CGS
+        .map(({ end, cg, part }) => {
           const open = g.endings.includes(end);
           const [a, b] = ENDING_TITLES[end];
-          return `<button class="gal-card ${open ? '' : 'locked'}" data-cg="${open ? cg : ''}"><img src="${assetUrl(cg)}" alt=""><span><b>${a}</b>${open ? b : '???'}</span></button>`;
+          const title = part ? `${a} #${part}` : a;
+          return `<button class="gal-card ${open ? '' : 'locked'}" data-cg="${open ? cg : ''}"><img src="${assetUrl(cg)}" alt=""><span><b>${title}</b>${open ? b : '???'}</span></button>`;
         })
         .join('')}</div><div class="gal-note">엔딩 ${g.endings.length}/5</div>`;
       body.querySelectorAll('[data-cg]').forEach((c) =>

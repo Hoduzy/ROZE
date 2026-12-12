@@ -273,6 +273,16 @@ export const ENDING_CG = {
   secret: 'end_secret',
 };
 
+/** 갤러리 CG 목록(엔딩 하나에 CG가 여러 장일 수 있다). 해당 엔딩을 보면 열린다 */
+export const GALLERY_CGS = [
+  { end: 'bad', cg: 'end_contract' },
+  { end: 'bad', cg: 'end_contract_alt', part: 2 },
+  { end: 'normal', cg: 'end_freedom' },
+  { end: 'good', cg: 'end_stay' },
+  { end: 'true', cg: 'end_true' },
+  { end: 'secret', cg: 'end_secret' },
+];
+
 /** 런 종료 처리(갤러리 기록, 게임오버 시 칩 50% 이월) */
 export function finishRun(meta, run, ending) {
   const g = meta.gallery;
