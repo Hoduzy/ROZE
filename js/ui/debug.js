@@ -1,5 +1,5 @@
 // 디버그 모드(?debug=1): 밤 점프, 칩/트릭/단서 지급, 뒤집힌 카드 값 보기, 강제 승패, 엔딩 바로 보기, VIP 포인트,
-// 라운지/사무실 클릭 영역 편집(드래그로 위치·크기 수정 + JSON 출력), 테이블 레일 선/캐릭터 기준선 조정.
+// 라운지/사무실 클릭 영역 편집(드래그로 위치·크기 수정 + JSON 출력), 테이블 레일 선/캐릭터 기준선 조정, 로제 표정 정렬.
 import * as P from '../logic/progression.js';
 import { TRICK_IDS, TRICKS } from '../logic/tricks.js';
 import { createRng } from '../core/rng.js';
@@ -39,6 +39,10 @@ export function initDebug(G) {
         <div class="row"><label><input type="checkbox" class="dbg-hot"> 영역 표시 + 드래그 편집</label></div>
         <textarea class="dbg-json" readonly></textarea>
         <div class="row"><button data-act="copy-json">JSON 복사</button><button data-act="reset-hot">편집 초기화</button></div>
+      </section>
+      <section><h4>표정 정렬</h4>
+        <div class="row"><button data-act="face-align">표정 정렬 도구 열기</button></div>
+        <div class="row"><small>기준 표정을 겹쳐 보며 표정별 위치·크기 보정. 결과는 data/rose_offsets.json</small></div>
       </section>
       <section><h4>이미지 상태</h4>
         <div class="row dbg-assets"></div>
@@ -106,6 +110,10 @@ export function initDebug(G) {
       return;
     }
     switch (b.dataset.act) {
+      case 'face-align':
+        import('./faceAlign.js').then((m) => (G.faceAlign = m.openFaceAlign(G)));
+        panel.classList.add('hidden');
+        break;
       case 'chips':
         ensureRun().chips += 500;
         refresh();

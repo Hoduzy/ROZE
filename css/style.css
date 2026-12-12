@@ -156,7 +156,7 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 .tbl-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1620px; will-change: transform; }
 .tbl-rose-layer { position: absolute; inset: 0; pointer-events: none; }
 .rose-sprite { position: absolute; transform-origin: 50% 100%; pointer-events: none; }
-.rose-sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.rose-sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
 .tbl-table { position: absolute; inset: 0; pointer-events: none; }
 .tbl-felt { position: absolute; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at 50% 0%, #22453b, var(--felt) 60%, #0e1d19); }
 .tbl-felt::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(0,0,0,.28) 2px, transparent 2.6px); background-size: 14px 14px; }
@@ -488,15 +488,18 @@ body.touch .hotspot-label { opacity: .85; }
 .safe-open { min-width: 260px; }
 
 /* 발코니 */
-.balcony-cat { position: absolute; left: 1180px; top: 560px; width: 300px; height: 300px; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(0,0,0,.4)); }
+/* 발코니: 배경 그림 속 난간 위(고양이 실루엣 자리)에 작게 */
+.balcony-cat { position: absolute; left: 1192px; top: 384px; width: 196px; height: 196px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(0,0,0,.4)); transform-origin: 50% 100%; z-index: 2; }
 .balcony-markers { position: absolute; right: 30px; top: 30px; padding: 12px 22px; background: rgba(8,7,8,.8); border: 4px solid var(--paper); border-radius: 14px; display: flex; gap: 10px; align-items: center; font-size: 22px; }
 .balcony-markers .none { opacity: .6; }
 
 /* 비주얼노벨 */
 .vn { position: absolute; inset: 0; }
-.vn-bg { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; object-fit: cover; }
-.vn-chars { position: absolute; inset: 0; pointer-events: none; }
-.vn-cat { position: absolute; left: 1300px; top: 520px; width: 340px; height: 340px; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(0,0,0,.4)); }
+.vn-bg { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; object-fit: cover; z-index: 0; }
+/* 캐릭터 층은 배경(전환 중 z-index 0/1)보다 위, CG(5)·대화창보다 아래 */
+.vn-chars { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.vn-cat { position: absolute; left: 1460px; top: 500px; width: 320px; height: 320px; object-fit: contain; filter: drop-shadow(0 10px 0 rgba(0,0,0,.4)); transform-origin: 50% 100%; transition: opacity .25s; }
+.vn-cat.hidden { display: block; opacity: 0; }
 .vn-cg { position: absolute; left: 0; top: -100px; width: 1920px; height: 1280px; object-fit: cover; z-index: 5; }
 .vn .dlg { z-index: 30; }
 .vn-skip { position: absolute; right: 30px; top: 26px; z-index: 35; }
@@ -610,3 +613,25 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .tut-spot { position: absolute; z-index: 38; border: 5px solid var(--gold); border-radius: 22px; box-shadow: 0 0 0 4000px rgba(0,0,0,.58), 0 0 40px rgba(212,166,58,.7); pointer-events: none; animation: tutPulse 1.1s ease-in-out infinite alternate; }
 @keyframes tutPulse { from { border-color: var(--gold); } to { border-color: var(--gold-hi); } }
 .scene-table .dlg { z-index: 42; }
+
+/* 테이블: 카메라를 내려 둔 채 로제가 말할 때 띄우는 얼굴 창 */
+.rose-inset { position: absolute; left: 880px; top: 40px; width: 220px; height: 220px; border: 6px solid var(--paper); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #5a1a2c, #1a0a10 75%); box-shadow: 0 0 0 5px var(--ink), 8px 8px 0 5px rgba(0,0,0,.45); z-index: 43; pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.34,1.56,.64,1); }
+.rose-inset img { position: absolute; left: -40%; top: -6%; width: 180%; height: 180%; object-fit: contain; object-position: 50% 0; }
+.rose-inset.hidden { opacity: 0; transform: scale(.85); }
+.rose-inset.at-dlg { left: 180px; top: auto; bottom: 290px; width: 250px; height: 250px; }
+
+/* 디버그: 표정 정렬 도구 */
+.fa { position: fixed; inset: 0; z-index: 10000; background: rgba(10,10,12,.94); display: flex; gap: 24px; align-items: center; justify-content: center; font: 14px system-ui, sans-serif; color: #eee; }
+.fa-stage { position: relative; background: repeating-conic-gradient(#2a2a2e 0 25%, #222226 0 50%) 0 0 / 32px 32px; outline: 2px solid #c3173f; overflow: hidden; cursor: move; touch-action: none; }
+.fa-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; pointer-events: none; }
+.fa-onion { filter: sepia(1) hue-rotate(140deg) saturate(3); mix-blend-mode: screen; }
+.fa-guide { position: absolute; background: rgba(0,255,255,.35); pointer-events: none; }
+.fa-guide-v { left: 50%; top: 0; bottom: 0; width: 1px; }
+.fa-guide-h { left: 0; right: 0; top: 22%; height: 1px; }
+.fa-side { width: 340px; display: flex; flex-direction: column; gap: 8px; }
+.fa-side h3 { margin: 0; color: #f0cf6a; }
+.fa-row { display: flex; gap: 8px; align-items: center; }
+.fa-row input[type=range] { flex: 1; }
+.fa-side button, .fa-side select { background: #333; color: #fff; border: 1px solid #777; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+.fa-json { height: 180px; font: 11px monospace; background: #000; color: #9f9; border: 1px solid #555; }
+.fa-help { margin: 0; font-size: 12px; opacity: .7; }

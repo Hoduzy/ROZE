@@ -3,7 +3,7 @@ import { tweens, Ease, wait, lerp } from '../core/tween.js';
 import { on } from '../core/input.js';
 import { createRng } from '../core/rng.js';
 import * as Audio from '../core/audio.js';
-import { assetUrl, isPlaceholder } from '../assets/loader.js';
+import { assetUrl, isPlaceholder, setImg } from '../assets/loader.js';
 import { TRICK_IMAGE } from '../assets/manifest.js';
 import { Match } from '../logic/match.js';
 import { roseWantsSwap, roseChooseAssignment } from '../logic/roseAI.js';
@@ -21,6 +21,7 @@ import * as FX from '../ui/fx.js';
 import { Tutorial } from '../ui/tutorial.js';
 import { openMenu } from '../ui/menu.js';
 
+const RESULT_KEYS = new Set(['overkill', 'rose_lose_match', 'rose_win_match', 'draw']);
 const ABORT = Symbol('abort');
 const FORCED = Symbol('forced');
 const SLOT_X = [660, 900, 1140];
@@ -138,13 +139,29 @@ export class TableScene {
     this.overlay = document.createElement('div');
     this.overlay.className = 'tbl-overlay';
     el.appendChild(this.overlay);
-    this.dlg = new DialogueBox(el);
+    // 로제가 대화창으로 말하면 반드시 보이게: 카메라를 올리거나(가능하면), 내려 둬야 하는 순간이면 얼굴 창을 띄운다
+    this.dlg = new DialogueBox(el, {
+      onLine: (name) => (name === '로제' ? this.roseOnStage('dlg') : this.hideInset('dlg')),
+      onHide: () => this.roseOffStage(),
+    });
+    this.roseInset = document.createElement('div');
+    this.roseInset.className = 'rose-inset hidden';
+    this.roseInset.innerHTML = '<img alt="">';
+    this.hud.appendChild(this.roseInset);
+    this.insetFor = null;
+    this.camRestore = null;
+    this.holdCamDown = false;
+    this.rose.onFace = (face) => {
+      if (this.insetFor) setImg(this.roseInset.firstChild, face);
+    };
 
     this.camera = new Camera({
       world: this.world,
       bg: this.bg,
       hands: this.hands,
       onChange: (v) => {
+        // 카메라가 올라가면 로제가 직접 보이므로 얼굴 창은 닫는다
+        if (v === 'up') this.hideInset();
         this.camUp.classList.toggle('hidden', v === 'up');
         this.hud.classList.toggle('view-down', v === 'down');
         this.camDown.classList.toggle('hidden', v === 'down');
@@ -340,9 +357,56 @@ export class TableScene {
   say(key, fallbackFace, ms) {
     const line = this.G.lines.pick(key);
     if (!line) return null;
-    this.rose.setFace(line.face || fallbackFace || 'rose_idle');
-    this.bubble.say(line.text, ms);
+    // 로제 턴의 고민 표정은 결정 표정이 올 때까지 유지
+    const face = line.face || fallbackFace || 'rose_idle';
+    // 결정 대사(표정이 무엇이든)와 매치 결과는 고민 잠금을 푼다. 결과 표정은 유지 시간도 기다리지 않는다
+    if (key === 'rose_decide' || RESULT_KEYS.has(key)) this.rose.lock = null;
+    const opts = key === 'rose_turn_think' && face === 'rose_think' ? { lock: 'rose_decide' } : RESULT_KEYS.has(key) ? { force: true } : {};
+    this.rose.setFace(face, false, opts);
+    const dur = this.bubble.say(line.text, ms);
+    // 카드 쪽을 보고 있을 때(내 턴)는 카메라를 뺏지 않고 말풍선 옆에 얼굴 창을 띄운다
+    if (this.camera.view === 'down') {
+      this.showInset('bubble');
+      const id = (this.insetToken = {});
+      tweens.wait(dur || 2500, { realTime: true }).then(() => {
+        if (this.insetToken === id) this.hideInset('bubble');
+      });
+    }
     return line;
+  }
+
+  /** 대화창으로 로제가 말할 때 */
+  roseOnStage() {
+    if (this.camera.view === 'up') {
+      this.hideInset('dlg');
+      return;
+    }
+    if (this.holdCamDown) {
+      // 튜토리얼이 카드·손패를 가리키는 중: 카메라는 그대로, 얼굴 창
+      this.showInset('dlg');
+      return;
+    }
+    if (this.camRestore == null) this.camRestore = 'down';
+    this.hideInset('dlg');
+    this.camera.set('up');
+  }
+  /** 대화창이 닫힐 때: 대사 때문에 올렸던 카메라를 되돌린다 */
+  roseOffStage() {
+    this.hideInset('dlg');
+    const v = this.camRestore;
+    this.camRestore = null;
+    if (v && !this.aborted && this.camera.view === 'up') this.camera.set(v);
+  }
+  showInset(kind) {
+    this.insetFor = kind;
+    setImg(this.roseInset.firstChild, this.rose.face || 'rose_idle');
+    this.roseInset.classList.toggle('at-dlg', kind === 'dlg');
+    this.roseInset.classList.remove('hidden');
+  }
+  hideInset(kind) {
+    if (kind && this.insetFor !== kind) return;
+    this.insetFor = null;
+    this.roseInset.classList.add('hidden');
   }
 
   setPrompt(text) {

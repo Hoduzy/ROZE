@@ -21,6 +21,24 @@ export function assetUrl(key) {
 export function isPlaceholder(key) {
   return getAsset(key).placeholder;
 }
+/**
+ * <img>에 에셋을 건다. 표시 중에 로딩이 실패해도(경로 오타, 대소문자 등) 빈칸 대신 플레이스홀더를 보여 주고
+ * 콘솔에 경로를 경고로 남긴다.
+ */
+export function setImg(img, key) {
+  const url = assetUrl(key);
+  img.dataset.asset = key;
+  img.onerror = () => {
+    if (img.dataset.asset !== key) return;
+    const ph = placeholderFor(key);
+    if (img.src === ph) return;
+    console.warn(`[HOUSE EDGE] 이미지 표시 실패: ${MANIFEST[key] || key} → 플레이스홀더로 대신 그린다`);
+    img.src = ph;
+  };
+  if (img.getAttribute('src') !== url) img.src = url;
+  return img;
+}
+
 export function placeholderKeys() {
   return Object.keys(MANIFEST).filter((k) => isPlaceholder(k));
 }
@@ -60,6 +78,7 @@ export async function loadAll(onProgress = () => {}) {
         assets[key] = { url: MANIFEST[key], placeholder: false, img };
       } else {
         assets[key] = { url: placeholderFor(key), placeholder: true };
+        console.warn(`[HOUSE EDGE] 이미지를 불러오지 못했다: ${MANIFEST[key]} (키 ${key}) → 플레이스홀더로 대신 그린다`);
       }
       done++;
       onProgress(done / keys.length);

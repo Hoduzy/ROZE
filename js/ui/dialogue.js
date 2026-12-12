@@ -2,7 +2,7 @@
 import { tweens, Ease, wait } from '../core/tween.js';
 import { G } from '../core/game.js';
 import { on } from '../core/input.js';
-import { assetUrl } from '../assets/loader.js';
+import { assetUrl, setImg } from '../assets/loader.js';
 import * as Audio from '../core/audio.js';
 import { RoseSprite } from './rose.js';
 import * as FX from './fx.js';
@@ -27,6 +27,10 @@ export class DialogueBox {
     this._advance = null;
     this._typing = null;
     this.visible = false;
+    // 화자가 바뀔 때·대사가 끝날 때·창이 닫힐 때 알림(캐릭터를 화면에 보이게 하는 데 쓴다)
+    this.onLine = opts.onLine || null;
+    this.onLineEnd = opts.onLineEnd || null;
+    this.onHide = opts.onHide || null;
     this.el.addEventListener('click', (e) => {
       if (e.target.closest('.dlg-choice')) return;
       this.advance();
@@ -46,8 +50,10 @@ export class DialogueBox {
     this.el.classList.remove('hidden');
   }
   hide() {
+    const was = this.visible;
     this.visible = false;
     this.el.classList.add('hidden');
+    if (was) this.onHide?.();
   }
   advance() {
     if (this._typing) {
@@ -63,6 +69,14 @@ export class DialogueBox {
   /** 대사 한 줄. name이 비면 내레이션, '나'면 독백 */
   async say(name, text, opts = {}) {
     this.show();
+    this.onLine?.(name, opts);
+    try {
+      await this.sayLine(name, text, opts);
+    } finally {
+      this.onLineEnd?.(name, opts);
+    }
+  }
+  async sayLine(name, text, opts = {}) {
     this.choicesEl.innerHTML = '';
     this.el.classList.toggle('narration', !name);
     this.el.classList.toggle('mono', name === '나');
@@ -156,8 +170,9 @@ export class Bubble {
     this._t = 0;
     this._id = 0;
   }
+  /** → 표시 시간(ms) */
   say(text, ms) {
-    if (!text) return;
+    if (!text) return 0;
     const id = ++this._id;
     this.text.textContent = text;
     this.el.classList.remove('hidden');
@@ -168,6 +183,7 @@ export class Bubble {
     tweens.wait(dur, { realTime: true }).then(() => {
       if (this._id === id) this.hide();
     });
+    return dur;
   }
   hide() {
     this.el.classList.add('hidden');
@@ -192,10 +208,21 @@ export class VnStage {
     this.cg.className = 'vn-cg hidden';
     this.el.append(this.bgA, this.bgB, this.charLayer, this.cg);
     this.charLayer.appendChild(this.cat);
-    this.rose = new RoseSprite(this.charLayer, { size: 800, bottom: 1080 + 20, centerX: 960, face: 'rose_idle' });
+    // 테이블이 없는 장면: 로제는 화면 가운데 아래, 허리 컷(가슴 위 그림이 대화창 위로 보이게)
+    this.rose = new RoseSprite(this.charLayer, { size: 880, bottom: 1080 + 40, centerX: 960, face: 'rose_idle' });
     this.rose.setVisible(false);
     this.roseShown = false;
-    this.box = new DialogueBox(this.el);
+    this.catKey = null;
+    this.catAuto = false;
+    this.box = new DialogueBox(this.el, {
+      // 블랑이 말하는 동안은 cat_talk, 끝나면 cat_idle
+      onLine: (name) => {
+        if (name === '블랑') this.catSpeaking(true);
+      },
+      onLineEnd: (name) => {
+        if (name === '블랑') this.catSpeaking(false);
+      },
+    });
     this.skipBtn = document.createElement('button');
     this.skipBtn.className = 'btn tiny ghost vn-skip hidden';
     this.skipBtn.textContent = '스킵 ▶▶';
@@ -216,6 +243,9 @@ export class VnStage {
   setBg(key, instant = false) {
     if (key === this.bgKey) return Promise.resolve();
     this.bgKey = key;
+    // 대사 때문에 자동으로 나온 블랑은 장면이 바뀌면 들어간다
+    if (this.catAuto) this.showCat(null);
+    else if (this.catKey) this.placeCat();
     if (instant) {
       this.bgA.src = assetUrl(key);
       this.bgA.style.opacity = '1';
@@ -247,13 +277,45 @@ export class VnStage {
       await tweens.to({ duration: 360, update: (e) => (this.rose.el.style.opacity = String(e)) });
     }
   }
-  async showCat(key) {
+  /** 배경별 블랑 자리(1920×1080 화면 좌표). 없으면 CSS 기본값(오른쪽) */
+  placeCat() {
+    const P = VN_CAT_POS[this.bgKey];
+    const st = this.cat.style;
+    if (P) Object.assign(st, { left: P.x - P.size / 2 + 'px', top: P.y - P.size + 'px', width: P.size + 'px', height: P.size + 'px' });
+    else st.left = st.top = st.width = st.height = '';
+  }
+  async showCat(key, auto = false) {
     if (!key) {
+      this.catKey = null;
+      this.catAuto = false;
       this.cat.classList.add('hidden');
       return;
     }
-    this.cat.src = assetUrl(key);
+    this.catKey = key;
+    this.catAuto = auto;
+    this.placeCat();
+    setImg(this.cat, key);
     this.cat.classList.remove('hidden');
+  }
+  catSpeaking(on) {
+    if (on) {
+      if (!this.catKey) this.showCat('cat_talk', true);
+      else setImg(this.cat, 'cat_talk');
+      if (!G.settings.reduceMotion) {
+        tweens.to({ duration: 300, ease: Ease.easeOutBack, update: (e) => (this.cat.style.transform = `translateY(${-12 * Math.sin(e * Math.PI)}px)`) });
+      }
+    } else if (this.catKey) {
+      setImg(this.cat, 'cat_idle');
+      this.catKey = 'cat_idle';
+    }
+  }
+  /** 로제 대사: 반드시 화면에 보이게(표정이 없으면 지금 표정 그대로) */
+  async roseSpeaks(face) {
+    if (this.roseShown) {
+      if (face) this.rose.setFace(face);
+      return;
+    }
+    await this.showRose(face || this.rose.face || 'rose_idle', true);
   }
   async showCg(key) {
     if (!key) {
@@ -315,14 +377,15 @@ export class VnStage {
       if (c.wait && !this.box.skipping) await wait(c.wait);
       if (c.call && this.onCommand) await this.onCommand(c.call, c);
       if (c.t != null && !c.choice) {
-        if (c.f && this.roseShown) this.rose.setFace(c.f);
-        else if (c.f && c.s === '로제') await this.showRose(c.f, true);
+        if (c.s === '로제' || (c.f && !c.s)) await this.roseSpeaks(c.f);
+        else if (c.f && this.roseShown) this.rose.setFace(c.f);
         await this.box.say(c.s || '', c.t);
       }
       if (c.choice) {
         const options = c.choice.filter((o) => !o.if || this.check(o.if));
         if (c.t != null && c.s) {
-          if (c.f) this.rose.setFace(c.f);
+          if (c.s === '로제') await this.roseSpeaks(c.f);
+          else if (c.f) this.rose.setFace(c.f);
           await this.box.say(c.s, c.t, { auto: true, autoMs: 10 });
         }
         const idx = await this.box.choose(options, c.s ? undefined : c.t);
@@ -351,6 +414,12 @@ export class VnStage {
     this.el.remove();
   }
 }
+
+// VN 배경별 블랑 자리: 발밑 가운데(x, y)와 크기
+const VN_CAT_POS = {
+  // 오프닝 입구: 계단 난간 기둥 위에서 내려다본다
+  op_entrance: { x: 612, y: 668, size: 250 },
+};
 
 function runFx(name) {
   switch (name) {

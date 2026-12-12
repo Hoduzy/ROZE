@@ -17,6 +17,9 @@ const SPOTS = {
   shoe: '.pile-shoe',
 };
 
+// 카메라가 아래(카드 쪽)에 있어야 보이는 곳
+const LOWER_SPOTS = new Set(['cards', 'actions', 'tricks', 'camDown', 'shoe']);
+
 export class Tutorial {
   constructor(table) {
     this.table = table;
@@ -56,9 +59,12 @@ export class Tutorial {
         await new Promise((r) => setTimeout(r, 520));
       }
       this.highlight(l.spot);
+      // 아래쪽(카드·손패·버튼)을 가리키는 줄은 카메라를 내려 둔 채 로제 얼굴 창으로 말한다
+      t.holdCamDown = l.cam === 'down' || LOWER_SPOTS.has(l.spot);
       if (l.f) t.rose.setFace(l.f);
       await t.dlg.say(l.s ?? '로제', l.t);
     }
+    t.holdCamDown = false;
     this.highlight(null);
     this.block.classList.add('hidden');
     t.dlg.hide();

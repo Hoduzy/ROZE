@@ -3,7 +3,7 @@ import { Room } from '../ui/room.js';
 import { DialogueBox, showClueItem } from '../ui/dialogue.js';
 import { StatsPanel, fmtNum, trickName } from '../ui/hud.js';
 import { SlotPanel } from '../ui/slot.js';
-import { assetUrl } from '../assets/loader.js';
+import { setImg } from '../assets/loader.js';
 import { TRICKS } from '../logic/tricks.js';
 import { CONFIG } from '../logic/rules.js';
 import * as P from '../logic/progression.js';
@@ -96,7 +96,7 @@ export class LoungeScene {
     if (cp) {
       const cat = this.room.add({ id: 'cat', label: '블랑', ...cp }, () => this.talkCat(), 'hotspot-cat');
       const img = document.createElement('img');
-      img.src = assetUrl('cat_idle');
+      setImg(img, 'cat_idle');
       img.alt = '블랑';
       cat.prepend(img);
       this.catImg = img;
@@ -197,7 +197,7 @@ export class LoungeScene {
       const run = G.run;
       P.talkCat(run);
       if (this.catImg) {
-        this.catImg.src = assetUrl('cat_talk');
+        setImg(this.catImg, 'cat_talk');
         tweens.to({ duration: 300, ease: Ease.easeOutBack, update: (e) => (this.catImg.style.transform = `translateY(${-14 * Math.sin(e * Math.PI)}px)`) });
       }
       const line = G.lines.pick('cat_hint_' + run.night);
@@ -219,7 +219,7 @@ export class LoungeScene {
           }
         }
       }
-      if (this.catImg) this.catImg.src = assetUrl('cat_idle');
+      if (this.catImg) setImg(this.catImg, 'cat_idle');
     });
   }
 

@@ -1,0 +1,232 @@
+{
+  "_comment": "tools/align_rose.mjs 가 만든 표정별 보정값. 단위는 원본 이미지 픽셀(imageSize 기준). 아래 가운데 기준으로 scale 후 offset 만큼 이동.",
+  "base": "rose_idle",
+  "imageSize": 1254,
+  "faces": {
+    "rose_blackjack": {
+      "offsetX": -7.8,
+      "offsetY": 15.7,
+      "scale": 1.002,
+      "measured": {
+        "top": 0,
+        "center": 616,
+        "shoulder": 1066,
+        "naive": {
+          "offsetX": -26.6,
+          "offsetY": -122.4,
+          "scale": 0.9
+        }
+      }
+    },
+    "rose_cheat": {
+      "offsetX": -2,
+      "offsetY": 21.6,
+      "scale": 1.011,
+      "measured": {
+        "top": 2,
+        "center": 613.5,
+        "shoulder": 907,
+        "naive": {
+          "offsetX": -23.6,
+          "offsetY": -51.5,
+          "scale": 0.9581
+        }
+      }
+    },
+    "rose_clue": {
+      "offsetX": -5.9,
+      "offsetY": 33.3,
+      "scale": 1.029,
+      "measured": {
+        "top": 5,
+        "center": 607.5,
+        "shoulder": 989,
+        "naive": {
+          "offsetX": -18.9,
+          "offsetY": -126.9,
+          "scale": 0.9
+        }
+      }
+    },
+    "rose_decide": {
+      "offsetX": -2,
+      "offsetY": 19.6,
+      "scale": 1.008,
+      "measured": {
+        "top": 0,
+        "center": 609,
+        "shoulder": 938,
+        "naive": {
+          "offsetX": -19.8,
+          "offsetY": -89.2,
+          "scale": 0.9264
+        }
+      }
+    },
+    "rose_gift": {
+      "offsetX": 0,
+      "offsetY": 27.4,
+      "scale": 1.008,
+      "measured": {
+        "top": 0,
+        "center": 601,
+        "shoulder": 973,
+        "naive": {
+          "offsetX": -13.1,
+          "offsetY": -122.4,
+          "scale": 0.9
+        }
+      }
+    },
+    "rose_greet": {
+      "offsetX": 3.9,
+      "offsetY": 37.2,
+      "scale": 1.008,
+      "measured": {
+        "top": 1,
+        "center": 623.5,
+        "shoulder": 957,
+        "naive": {
+          "offsetX": -33.3,
+          "offsetY": -113.2,
+          "scale": 0.908
+        }
+      }
+    },
+    "rose_houserule": {
+      "offsetX": -2,
+      "offsetY": 50.9,
+      "scale": 1.028,
+      "measured": {
+        "top": 0,
+        "center": 621,
+        "shoulder": 921,
+        "naive": {
+          "offsetX": -30.8,
+          "offsetY": -67.8,
+          "scale": 0.9435
+        }
+      }
+    },
+    "rose_idle": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scale": 1,
+      "measured": {
+        "top": 3,
+        "center": 590.5,
+        "shoulder": 869,
+        "naive": {
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1
+        }
+      }
+    },
+    "rose_impressed": {
+      "offsetX": 0,
+      "offsetY": 23.5,
+      "scale": 1.002,
+      "measured": {
+        "top": 0,
+        "center": 620,
+        "shoulder": 958,
+        "naive": {
+          "offsetX": -30.2,
+          "offsetY": -113.5,
+          "scale": 0.9071
+        }
+      }
+    },
+    "rose_lose": {
+      "offsetX": -37.2,
+      "offsetY": 7.8,
+      "scale": 1.002,
+      "measured": {
+        "top": 6,
+        "center": 632.5,
+        "shoulder": 939,
+        "naive": {
+          "offsetX": -41.6,
+          "offsetY": -96,
+          "scale": 0.9255
+        }
+      }
+    },
+    "rose_tease": {
+      "offsetX": 0,
+      "offsetY": 13.7,
+      "scale": 1.011,
+      "measured": {
+        "top": 4,
+        "center": 657.5,
+        "shoulder": 959,
+        "naive": {
+          "offsetX": -64.1,
+          "offsetY": -118.3,
+          "scale": 0.9062
+        }
+      }
+    },
+    "rose_think": {
+      "offsetX": 0,
+      "offsetY": 3.9,
+      "scale": 1.02,
+      "measured": {
+        "top": 2,
+        "center": 614,
+        "shoulder": 864,
+        "naive": {
+          "offsetX": -23.4,
+          "offsetY": 8.2,
+          "scale": 1.0058
+        }
+      }
+    },
+    "rose_true": {
+      "offsetX": 2,
+      "offsetY": 2,
+      "scale": 1.011,
+      "measured": {
+        "top": 6,
+        "center": 614.5,
+        "shoulder": 901,
+        "naive": {
+          "offsetX": -24.4,
+          "offsetY": -47.3,
+          "scale": 0.9645
+        }
+      }
+    },
+    "rose_warning": {
+      "offsetX": -9.8,
+      "offsetY": 15.7,
+      "scale": 0.996,
+      "measured": {
+        "top": 0,
+        "center": 617,
+        "shoulder": 943,
+        "naive": {
+          "offsetX": -27.3,
+          "offsetY": -95.4,
+          "scale": 0.9215
+        }
+      }
+    },
+    "rose_win": {
+      "offsetX": -7.8,
+      "offsetY": 27.4,
+      "scale": 1.002,
+      "measured": {
+        "top": 0,
+        "center": 623.5,
+        "shoulder": 1030,
+        "naive": {
+          "offsetX": -33.3,
+          "offsetY": -122.4,
+          "scale": 0.9
+        }
+      }
+    }
+  }
+}

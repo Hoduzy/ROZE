@@ -57,19 +57,23 @@ async function boot() {
   const fill = document.querySelector('#boot .boot-fill');
   const setProgress = (p) => (fill.style.transform = `scaleX(${p})`);
 
-  const [dialogue, story, clues, hotspots] = await Promise.all([
+  const [dialogue, story, clues, hotspots, roseOffsets] = await Promise.all([
     loadJson('data/dialogue.ko.json', {}),
     loadJson('data/story.ko.json', {}),
     loadJson('data/clues.ko.json', {}),
     loadJson('data/hotspots.json', { lounge: [], office: [] }),
+    loadJson('data/rose_offsets.json', { faces: {} }),
   ]);
-  G.data = { dialogue, story, clues, hotspots };
+  G.data = { dialogue, story, clues, hotspots, roseOffsets };
   // 대사 선택기: 게임 엔진과 별개의 난수. 카드 정보를 받지 않는다.
   G.lines = new LinePicker(dialogue, createRng());
   applyLayoutOverrides(G.debug);
   if (G.debug) {
     const o = Save.load('hotspotOverride', null);
     if (o && typeof o === 'object') G.data.hotspots = { ...G.data.hotspots, ...o };
+    // 디버그 "표정 정렬" 도구에서 바꾼 값(이 브라우저에만 저장)
+    const r = Save.load('roseOffsetOverride', null);
+    if (r && typeof r === 'object') G.data.roseOffsets = { ...G.data.roseOffsets, faces: { ...(G.data.roseOffsets.faces || {}), ...r } };
   }
   setProgress(0.1);
   await loadAll((p) => setProgress(0.1 + p * 0.9));
