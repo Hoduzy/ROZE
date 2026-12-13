@@ -52,6 +52,21 @@ test('밤 클리어 조건: 1밤 2승, 3밤은 3승 + 오버킬', () => {
   assert.equal(P.isNightCleared(run), true);
 });
 
+test('사무실 열쇠: 3밤 오버킬 즉시가 아니라 3밤을 끝낸 마지막 매치 뒤에', () => {
+  const { meta, run } = fresh();
+  run.night = 3;
+  P.startNight(run, meta, createRng(1));
+  const first = winOnce(run, meta, true); // 첫 매치 오버킬
+  assert.equal(first.keyGained, false);
+  assert.equal(run.flags.hasKey, false);
+  assert.equal(winOnce(run, meta).keyGained, false);
+  const last = winOnce(run, meta); // 3승째 = 밤 클리어
+  assert.equal(last.nightCleared, true);
+  assert.equal(last.keyGained, true);
+  assert.equal(last.next, 'lounge', '4밤 전에 라운지(→ 사무실)로');
+  assert.equal(P.canFindClue(run, 'clue_receipt'), true);
+});
+
 test('마커: 있으면 소모하고 발코니, 없으면 BAD', () => {
   const { meta, run } = fresh();
   run.markers = 1;

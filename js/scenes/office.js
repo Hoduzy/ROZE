@@ -1,4 +1,4 @@
-// 사무실: 열쇠(3밤 오버킬)로 들어간다. 책상(영수증), 금고(4자리 다이얼, 계약서 초안), 서랍(4밤 편지), 선반/그림,
+// 사무실: 열쇠(3밤을 오버킬 포함으로 끝내면 받는다)로 들어간다. 책상(영수증), 금고(4자리 다이얼, 계약서 초안), 서랍(4밤 편지), 선반/그림,
 // 소파(일반 소파 이벤트 / 서랍 속 숨겨진 물건을 본 뒤에는 특별 이벤트, 한 런에 한 번).
 import { Room } from '../ui/room.js';
 import { DialogueBox, VnStage, showClueItem } from '../ui/dialogue.js';
@@ -10,6 +10,7 @@ import * as FX from '../ui/fx.js';
 import { tweens, Ease } from '../core/tween.js';
 import { createRng } from '../core/rng.js';
 import { openMenu } from '../ui/menu.js';
+import { finishNight } from '../core/flow.js';
 
 export class OfficeScene {
   static fresh = true;
@@ -185,8 +186,9 @@ export class OfficeScene {
   }
 
   /** 대화 장면(배경 = 사무실)을 사무실 위에 띄워 스크립트를 재생한다 */
-  async playScene(key, onCommand) {
+  async playScene(key, onCommand, vars = {}) {
     const stage = new VnStage(this.el, { onCommand });
+    Object.assign(stage.vars, vars);
     stage.el.classList.add('office-vn');
     stage.setBg('bg_office', true);
     this.stage = stage;
@@ -213,10 +215,11 @@ export class OfficeScene {
     this.G.saveRun('lounge');
   }
 
-  /** 특별 이벤트(CG 2 → 시간 경과 → CG 3). 끝나면 라운지로 */
+  /** 특별 이벤트(CG 2 → 시간 경과 → CG 3). 밤을 이미 끝낸 상태면 바로 다음 밤으로, 아니면 라운지로 */
   async specialEvent() {
     const G = this.G;
     const run = G.run;
+    const nextNight = P.isNightCleared(run) && run.night < 4;
     const black = document.createElement('div');
     black.className = 'office-black';
     const fade = (to, ms) => {
@@ -264,7 +267,7 @@ export class OfficeScene {
           default:
             break;
         }
-      });
+      }, { nextNight });
     } finally {
       Audio.heartbeat(false);
       Audio.duckBgm(false);
@@ -274,7 +277,9 @@ export class OfficeScene {
     P.completeSpecialOffice(run, G.meta);
     G.saveMeta();
     G.saveRun('lounge');
-    G.goto('lounge', {});
+    // 소파 이벤트를 봤으면 라운지를 거치지 않고 바로 다음 날(밤 끝 장면 → 다음 밤)
+    if (nextNight) finishNight();
+    else G.goto('lounge', {});
   }
 
   /** 4자리 다이얼 금고 */

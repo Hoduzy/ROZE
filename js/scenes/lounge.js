@@ -322,7 +322,7 @@ export class LoungeScene {
     return this.lock(async () => {
       Audio.sfx('clue');
       FX.emit({ x: 1500, y: 500, type: 'sparkle', count: 30, speed: 500, gravity: 100, life: 1200, size: 14 });
-      await this.dlg.say('', '오버킬의 보상. 로제가 작은 열쇠를 테이블 위로 밀어줬다. 사무실 열쇠다.');
+      await this.dlg.say('', '세 번째 밤을 끝낸 보상. 로제가 작은 열쇠를 테이블 위로 밀어줬다. 사무실 열쇠다. 밤을 마무리하기 전에 들러 볼 수 있겠다.');
     });
   }
 

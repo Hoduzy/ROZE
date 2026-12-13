@@ -216,13 +216,15 @@ export function applyMatchResult(run, meta, result) {
     if (result.overkill) {
       run.overkills++;
       run.stats.overkills++;
-      if (run.night >= 3 && !run.flags.hasKey) {
-        run.flags.hasKey = true;
-        out.keyGained = true;
-      }
     }
     run.firstActive = 'rose'; // 다음 매치는 직전 매치 패자가 먼저
     out.nightCleared = isNightCleared(run);
+    // 사무실 열쇠: 오버킬 즉시가 아니라, 3밤을 (3승 + 오버킬로) 끝낸 마지막 매치 뒤에 받는다.
+    // 4밤으로 넘어가기 전 라운지에서 바로 사무실에 들어갈 수 있고, 4밤에도 계속 쓸 수 있다(4밤 편지).
+    if (run.night === 3 && out.nightCleared && !run.flags.hasKey) {
+      run.flags.hasKey = true;
+      out.keyGained = true;
+    }
     if (run.night === 4 && out.nightCleared) {
       run.lastMatchOverkill = !!(wasFinal && result.overkill);
       out.next = 'ending';

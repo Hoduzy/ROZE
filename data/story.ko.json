@@ -1735,7 +1735,23 @@
    "cg": false
   },
   {
+   "if": "nextNight",
+   "goto": "so_next_night"
+  },
+  {
    "t": "문이 닫히고, 나는 라운지로 돌아왔다."
+  },
+  {
+   "goto": "so_done"
+  },
+  {
+   "label": "so_next_night"
+  },
+  {
+   "t": "문이 닫혔다. 그날 밤은, 그렇게 끝났다."
+  },
+  {
+   "label": "so_done"
   }
  ],
  "special_office_match": [
