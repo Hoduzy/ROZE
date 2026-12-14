@@ -178,7 +178,18 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 .tbl-cards { position: absolute; inset: 0; }
 .pile-card { position: absolute; left: 0; top: 0; width: 180px; height: 270px; background: var(--paper); border: 6px solid var(--ink); border-radius: 16px; transform-origin: 50% 50%; box-shadow: 4px 6px 0 rgba(0,0,0,.45); pointer-events: none; transition: filter .4s; }
 .pile-card.spent { filter: grayscale(1) brightness(.6); }
-.tbl-hands { position: absolute; left: 0; top: 1060px; width: 1920px; height: 560px; object-fit: contain; object-position: 50% 100%; pointer-events: none; opacity: 0; }
+/* 플레이어의 두 손: hands.png(1536×1024)를 반으로 나눠 왼손(x 0–700, y 640–1024)·오른손(x 700–1536, y 130–1024)만 잘라 보인다.
+   잘린 소매 끝은 무대 좌우 끝보다 48px(오른손은 버림 더미를 피해 104px), 아래 끝보다 36px 바깥(무대는 늘 1920×1080 논리 좌표라 화면 비율과 무관).
+   그래도 경계가 비치지 않게 바깥쪽 60px·아래 40px은 마스크로 투명하게 지운다. 크기는 트릭 손패(x 560–1360)·버튼을 피하는 값. */
+.tbl-hands { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.tbl-hand { position: absolute; bottom: -36px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: var(--mx), linear-gradient(to top, transparent 0, #000 40px); mask-image: var(--mx), linear-gradient(to top, transparent 0, #000 40px);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tbl-hand img { position: absolute; width: calc(1536px * var(--s)); height: calc(1024px * var(--s)); max-width: none; pointer-events: none; }
+.tbl-hand.left { --s: .7; left: -48px; width: calc(700px * var(--s)); height: calc(384px * var(--s)); --mx: linear-gradient(to right, transparent 0, #000 60px); }
+.tbl-hand.left img { left: 0; top: calc(-640px * var(--s)); }
+.tbl-hand.right { --s: .58; right: -104px; width: calc(836px * var(--s)); height: calc(894px * var(--s)); --mx: linear-gradient(to left, transparent 0, #000 60px); }
+.tbl-hand.right img { left: calc(-700px * var(--s)); top: calc(-130px * var(--s)); }
 .tbl-actions { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 28px; pointer-events: none; }
 .tbl-actions > * { pointer-events: auto; }
 .tbl-actions .btn { min-width: 220px; }
@@ -187,9 +198,15 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 .hk { font-family: var(--font-display); padding: 2px 10px; border-radius: 8px; border: 3px solid var(--ink); }
 .hk.take { background: #fff; color: var(--ink); }
 .hk.feed { background: var(--rose); color: var(--paper); }
-.card-pop { position: absolute; transform: translate(-50%, -100%); display: flex; gap: 12px; padding: 12px; background: var(--ink); border: 4px solid var(--paper); border-radius: 16px; z-index: 40; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+/* 배분 버튼 상자: 화면 고정 층(장면 루트)에서 고른 카드 바로 아래에 뜬다.
+   장면 안 층 순서(아래→위): 배경 → 월드(로제·테이블·카드·손·버튼·트릭 손패) → HUD → 오버레이(20) → 튜토리얼 가림막(37)·스포트(38)
+   → 대화창(42) → 로제 얼굴 창(43) → 배분 상자(46) → 확대·룰 팝업(70) → 메뉴·모달(80, #overlay-root 60). */
+.card-pop { position: absolute; transform: translateX(-50%); display: flex; gap: 14px; padding: 14px; background: var(--ink); border: 4px solid var(--paper); border-radius: 18px; z-index: 46; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.card-pop::before { content: ''; position: absolute; left: 50%; top: -22px; transform: translateX(-50%); border: 11px solid transparent; border-bottom-color: var(--paper); }
 .card-pop.hidden { display: none; }
-.card-pop .btn.take { background: #fff; }
+.card-pop .btn { min-width: 160px; min-height: 72px; padding: 10px 24px; font-size: 28px; white-space: nowrap; }
+.card-pop .btn.take { background: #fff; color: var(--ink); }
+.card-pop .btn.feed { background: var(--rose); color: #fff; }
 .target-cancel { margin-left: 20px; }
 
 /* 트릭 손패 */
@@ -375,6 +392,9 @@ body.reduce-motion * { animation-duration: .001s !important; animation-iteration
 .gm-title { font-family: var(--font-logo); font-weight: 900; font-size: 56px; text-align: center; color: var(--gold); letter-spacing: 6px; }
 
 .tbl-hud.view-down .tbl-prompt { bottom: auto; top: 160px; }
+/* 배분 상자·고른 카드와 겹치면 빈 자리로 옮긴다(table.avoidPrompt) */
+.tbl-hud .tbl-prompt.alt-top { bottom: auto; top: 160px; }
+.tbl-hud .tbl-prompt.alt-bottom { top: auto; bottom: 24px; }
 .cam-down { bottom: 22px; }
 
 /* ───────── 디버그 ───────── */

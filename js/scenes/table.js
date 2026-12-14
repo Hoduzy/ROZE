@@ -1,6 +1,7 @@
 // 테이블 화면(핵심). 엔진(logic/match.js)이 돌려주는 이벤트를 받아 연출하고, 플레이어 입력을 엔진 호출로 바꾼다.
 import { tweens, Ease, wait, lerp } from '../core/tween.js';
 import { on } from '../core/input.js';
+import { toLogical } from '../core/scale.js';
 import { createRng } from '../core/rng.js';
 import * as Audio from '../core/audio.js';
 import { assetUrl, isPlaceholder, setImg } from '../assets/loader.js';
@@ -72,11 +73,6 @@ export class TableScene {
     this.guideBase.className = 'dbg-guide base';
     this.world.append(this.guideRail, this.guideBase);
 
-    // 플레이어의 두 손: 테이블 위, 카드·버튼보다 아래
-    this.hands = document.createElement('img');
-    this.hands.className = 'tbl-hands';
-    this.world.appendChild(this.hands);
-
     this.piles = document.createElement('div');
     this.piles.className = 'tbl-piles';
     this.piles.innerHTML = `
@@ -90,15 +86,18 @@ export class TableScene {
     this.cardsLayer.className = 'tbl-cards';
     this.world.appendChild(this.cardsLayer);
 
+    // 플레이어의 두 손: hands.png를 반으로 나눠 왼손·오른손을 화면 아래 양 구석에 붙인다.
+    // 원본의 잘린 소매 끝(바깥쪽·아래쪽)은 늘 무대 밖으로 나가게 둔다(css .tbl-hand). 카드 위, 버튼·트릭 손패 아래.
+    this.hands = document.createElement('div');
+    this.hands.className = 'tbl-hands';
+    this.hands.innerHTML = '<div class="tbl-hand left"><img alt=""></div><div class="tbl-hand right"><img alt=""></div>';
+    this.world.appendChild(this.hands);
+
     this.actionBar = document.createElement('div');
     this.actionBar.className = 'tbl-actions';
     this.actionBar.dataset.noswipe = '1';
     this.world.appendChild(this.actionBar);
 
-    this.cardPop = document.createElement('div');
-    this.cardPop.className = 'card-pop hidden';
-    this.cardPop.dataset.noswipe = '1';
-    this.world.appendChild(this.cardPop);
 
     this.trickHand = new TrickHand(this.world, {
       onUse: (i) => this.onTrickTap(i),
@@ -149,6 +148,12 @@ export class TableScene {
     this.roseInset.innerHTML = '<img alt="">';
     this.hud.appendChild(this.roseInset);
     this.insetFor = null;
+    // 배분 버튼 상자: 월드(카메라 레이어) 밖, 화면 고정 층에 둔다. 튜토리얼 안내·대화창보다 위(css .card-pop)
+    this.cardPop = document.createElement('div');
+    this.cardPop.className = 'card-pop hidden';
+    this.cardPop.dataset.noswipe = '1';
+    el.appendChild(this.cardPop);
+    this.cardPopSlot = null;
     this.camRestore = null;
     this.holdCamDown = false;
     this.rose.onFace = (face) => {
@@ -162,6 +167,8 @@ export class TableScene {
       onChange: (v) => {
         // 카메라가 올라가면 로제가 직접 보이므로 얼굴 창은 닫는다
         if (v === 'up') this.hideInset();
+        // 화면 고정 층의 배분 상자는 카메라를 따라가지 않으니 시점이 바뀌면 닫는다
+        if (this.cardPopSlot != null) this.closeCardPop();
         this.camUp.classList.toggle('hidden', v === 'up');
         this.hud.classList.toggle('view-down', v === 'down');
         this.camDown.classList.toggle('hidden', v === 'down');
@@ -197,7 +204,7 @@ export class TableScene {
     this.aborted = false;
     this.bg.src = assetUrl('bg_room');
     this.tableImg.src = assetUrl('table');
-    this.hands.src = assetUrl('hands');
+    for (const im of this.hands.querySelectorAll('img')) im.src = assetUrl('hands');
     this.layout();
     this.aiRng = createRng();
     this.offs = [
@@ -412,6 +419,7 @@ export class TableScene {
   setPrompt(text) {
     this.prompt.textContent = text || '';
     this.prompt.classList.toggle('hidden', !text);
+    if (this.cardPopSlot != null) this.avoidPrompt();
   }
 
   isPlayerInputPhase() {
@@ -722,18 +730,56 @@ export class TableScene {
       if (sel.feed === slot) sel.feed = null;
       sel.take = slot;
     });
-    if (sel.feed !== slot) mk('먹이기', 'red', () => {
+    if (sel.feed !== slot) mk('로제에게 주기', 'red feed', () => {
       if (sel.take === slot) sel.take = null;
       sel.feed = slot;
     });
-    this.cardPop.style.left = SLOT_X[slot] + 'px';
-    this.cardPop.style.top = this.slotY - CARD_H / 2 - 30 + 'px';
+    this.cardPopSlot = slot;
     this.cardPop.classList.remove('hidden');
+    this.placeCardPop(slot);
     for (const vv of this.views) vv?.el.classList.toggle('focused', vv === v);
     v.moveTo({ lift: 26 }, 160);
     Audio.sfx('lift');
+    this.avoidPrompt();
+  }
+  // 고른 카드 바로 아래(로제 반대쪽)에 띄운다. 무대 좌표 = 월드 좌표 − 카메라(목표 시점 기준)
+  placeCardPop(slot) {
+    const camY = this.camera.view === 'down' ? LAYOUT.CAM_DOWN : 0;
+    const pop = this.cardPop;
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    const x = Math.max(20 + w / 2, Math.min(1900 - w / 2, SLOT_X[slot]));
+    let y = this.slotY + CARD_H / 2 - camY + 18;
+    if (y + h > 1060) y = 1060 - h;
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+  }
+  // 안내 문구가 배분 상자나 고른 카드와 겹치면 빈 자리로 옮긴다(위쪽 가운데 → 아래쪽 가운데 순)
+  avoidPrompt() {
+    const p = this.prompt;
+    p.classList.remove('alt-top', 'alt-bottom');
+    if (p.classList.contains('hidden') || this.cardPopSlot == null) return;
+    const toRect = (el) => {
+      const r = el.getBoundingClientRect();
+      const a = toLogical(r.left, r.top);
+      const b = toLogical(r.right, r.bottom);
+      return { l: a.x, t: a.y, r: b.x, b: b.y };
+    };
+    const camY = this.camera.view === 'down' ? LAYOUT.CAM_DOWN : 0;
+    const card = { l: SLOT_X[this.cardPopSlot] - CARD_W / 2, r: SLOT_X[this.cardPopSlot] + CARD_W / 2, t: this.slotY - CARD_H / 2 - 30 - camY, b: this.slotY + CARD_H / 2 - camY };
+    const busy = [toRect(this.cardPop), card];
+    const hit = (r) => busy.some((o) => r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t);
+    if (!hit(toRect(p))) return;
+    for (const cls of ['alt-top', 'alt-bottom']) {
+      p.classList.add(cls);
+      if (!hit(toRect(p))) return;
+      p.classList.remove(cls);
+    }
+    p.classList.add('alt-top');
   }
   closeCardPop() {
+    this.cardPopSlot = null;
+    this.prompt.classList.remove('alt-top', 'alt-bottom');
     this.cardPop.classList.add('hidden');
     for (const vv of this.views) {
       if (!vv) continue;
@@ -1523,6 +1569,7 @@ export class TableScene {
   }
 
   async tut(step) {
+    if (this.tutorial && this.cardPopSlot != null) this.closeCardPop();
     if (this.tutorial) await this.tutorial.step(step);
     this.guard();
   }
